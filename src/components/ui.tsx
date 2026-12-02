@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, Info, TriangleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card as ShadcnCard } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 /** Judul layar dengan tombol kembali opsional. */
 export function ScreenHeader({
@@ -14,117 +18,77 @@ export function ScreenHeader({
   return (
     <header className="mb-4 flex items-start gap-3">
       {backTo && (
-        <Link
-          to={backTo}
-          aria-label="Kembali"
-          className="-ml-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-200 active:bg-slate-300 dark:text-slate-300 dark:hover:bg-slate-800"
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="-ml-2 size-12 shrink-0 rounded-full text-muted-foreground"
         >
-          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-            <path
-              d="M15 5l-7 7 7 7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Link>
+          <Link to={backTo} aria-label="Kembali">
+            <ArrowLeft className="size-6" />
+          </Link>
+        </Button>
       )}
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
     </header>
   )
 }
 
-/** Tombol utama full-width. */
+type ButtonProps = React.ComponentProps<typeof Button>
+
+/** Tombol utama full-width (target sentuh 48px). */
 export function PrimaryButton({
   children,
-  onClick,
+  className,
   type = 'button',
-  disabled,
-  className = '',
   ...rest
-}: {
-  children: ReactNode
-  onClick?: () => void
-  type?: 'button' | 'submit'
-  disabled?: boolean
-  className?: string
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'type' | 'disabled'>) {
+}: Omit<ButtonProps, 'variant' | 'size'>) {
   return (
-    <button
+    <Button
       type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={[
-        'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold',
-        'bg-brand-600 text-white shadow-sm transition-colors',
-        'hover:bg-brand-700 active:bg-brand-800',
-        'disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700',
+      className={cn(
+        'min-h-12 w-full gap-2 rounded-xl px-5 text-base font-semibold shadow-sm',
         className,
-      ].join(' ')}
+      )}
       {...rest}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
-/** Tombol sekunder (outline). */
+/** Tombol sekunder (outline) full-width. */
 export function SecondaryButton({
   children,
-  onClick,
+  className,
   type = 'button',
-  disabled,
-  className = '',
   ...rest
-}: {
-  children: ReactNode
-  onClick?: () => void
-  type?: 'button' | 'submit'
-  disabled?: boolean
-  className?: string
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'type' | 'disabled'>) {
+}: Omit<ButtonProps, 'variant' | 'size'>) {
   return (
-    <button
+    <Button
       type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={[
-        'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-medium',
-        'border border-slate-300 bg-white text-slate-800',
-        'hover:bg-slate-50 active:bg-slate-100',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        'dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
-        className,
-      ].join(' ')}
+      variant="outline"
+      className={cn('min-h-12 w-full gap-2 rounded-xl px-5 text-base font-medium', className)}
       {...rest}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
-/** Kartu container standar. */
+/** Kartu container standar (shadcn Card dengan padding aplikasi). */
 export function Card({
   children,
-  className = '',
-}: {
-  children: ReactNode
-  className?: string
-}) {
+  className,
+  ...rest
+}: React.ComponentProps<typeof ShadcnCard>) {
   return (
-    <div
-      className={[
-        'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm',
-        'dark:border-slate-800 dark:bg-slate-900',
-        className,
-      ].join(' ')}
-    >
+    <ShadcnCard className={cn('gap-0 rounded-2xl p-4 ring-border', className)} {...rest}>
       {children}
-    </div>
+    </ShadcnCard>
   )
 }
 
@@ -142,18 +106,22 @@ export function Banner({
   children: ReactNode
 }) {
   const warn = variant === 'warn'
+  const Icon = warn ? TriangleAlert : Info
   return (
     <div
       role={warn ? 'alert' : 'status'}
-      className={[
-        'rounded-xl border p-3 text-sm',
+      className={cn(
+        'flex gap-2.5 rounded-xl border p-3 text-sm',
         warn
-          ? 'border-warn-300 bg-warn-50 text-warn-900 dark:border-warn-700/60 dark:bg-warn-950/40 dark:text-warn-100'
-          : 'border-brand-300 bg-brand-50 text-brand-900 dark:border-brand-700/60 dark:bg-brand-950/40 dark:text-brand-100',
-      ].join(' ')}
+          ? 'border-warning-border bg-warning-muted text-warning-muted-foreground'
+          : 'border-primary/25 bg-accent text-accent-foreground',
+      )}
     >
-      {title && <p className="font-semibold">{title}</p>}
-      <div className={title ? 'mt-0.5' : ''}>{children}</div>
+      <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        {title && <p className="font-semibold">{title}</p>}
+        <div className={title ? 'mt-0.5' : ''}>{children}</div>
+      </div>
     </div>
   )
 }

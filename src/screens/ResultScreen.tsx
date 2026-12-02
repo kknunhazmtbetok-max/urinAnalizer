@@ -1,14 +1,18 @@
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { ArrowRight, FileDown, RotateCcw, Save } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Banner, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
+import { Button } from '@/components/ui/button'
 import type { PadReading } from '../types/strip.ts'
 
 /**
  * Layar Hasil — meniru tampilan urine analyzer.
  *
- * Panel gelap, font monospace putih, nomor sampel kiri atas, merek strip kanan atas.
- * Titik kecil di kanan tiap baris = keyakinan (hijau tinggi, amber rendah).
+ * Panel gelap memakai warna eksplisit (slate) dan font monospace sehingga
+ * tidak terpengaruh tema terang/gelap/glass global. Titik kecil di kanan tiap
+ * baris = keyakinan (hijau tinggi, amber rendah).
  */
 export default function ResultScreen() {
   const navigate = useNavigate()
@@ -18,7 +22,7 @@ export default function ResultScreen() {
     return (
       <div className="mx-auto w-full max-w-[420px] px-4 pt-4">
         <h1 className="text-xl font-semibold">Hasil</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm text-muted-foreground">
           Belum ada hasil. Mulai pemeriksaan dari Beranda.
         </p>
         <SecondaryButton className="mt-4" onClick={() => navigate('/periksa')}>
@@ -29,19 +33,17 @@ export default function ResultScreen() {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-100 px-4 py-4 dark:bg-slate-950">
+    <div className="min-h-dvh bg-background px-4 py-4">
       <div className="mx-auto w-full max-w-[420px]">
         <div className="mb-3 flex items-center justify-between">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={() => navigate('/periksa')}
-            className="min-h-[48px] rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="min-h-12 rounded-lg px-3 text-sm font-medium text-muted-foreground"
           >
             ← Beranda
-          </button>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {formatWaktu(result.dibuatPada)}
-          </p>
+          </Button>
+          <p className="text-xs text-muted-foreground">{formatWaktu(result.dibuatPada)}</p>
         </div>
 
         {result.dummy && (
@@ -53,7 +55,7 @@ export default function ResultScreen() {
           </div>
         )}
 
-        {/* Panel analyzer */}
+        {/* Panel analyzer: warna eksplisit, tidak memakai token tema. */}
         <div className="overflow-hidden rounded-2xl bg-slate-900 shadow-xl ring-1 ring-slate-700">
           <div className="flex items-start justify-between border-b border-slate-700 px-4 py-3">
             <div>
@@ -102,7 +104,7 @@ export default function ResultScreen() {
         </div>
 
         {/* Legenda keyakinan */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Keyakinan tinggi
@@ -115,26 +117,29 @@ export default function ResultScreen() {
 
         <div className="mt-4 space-y-2">
           <ActionRow
+            icon={<RotateCcw className="size-4" aria-hidden="true" />}
             label="Foto ulang"
             onClick={() => navigate('/kamera')}
             hint="Kembali ke kamera untuk pengambilan ulang"
           />
           <ActionRow
+            icon={<Save className="size-4" aria-hidden="true" />}
             label="Simpan hasil"
             onClick={() => navigate('/riwayat')}
             hint="Simpan ke riwayat di perangkat ini"
           />
           <ActionRow
+            icon={<FileDown className="size-4" aria-hidden="true" />}
             label="Bagikan PDF"
             onClick={() => {
-              alert('Ekspor PDF diaktifkan pada Tahap 4.')
+              toast.info('Ekspor PDF diaktifkan pada Tahap 4.')
             }}
             hint="Unduh hasil sebagai berkas PDF"
           />
         </div>
 
         {strip?.dummy && (
-          <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-4 text-center text-xs text-muted-foreground">
             Merek {strip.merek} memakai peta warna dummy. Data acuan asli akan diisi dari
             kemasan strip dan kalibrasi alat acuan.
           </p>
@@ -181,27 +186,30 @@ function ResultRow({ row }: { row: PadReading }) {
 }
 
 function ActionRow({
+  icon,
   label,
   hint,
   onClick,
 }: {
+  icon: React.ReactNode
   label: string
   hint: string
   onClick: () => void
 }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
       onClick={onClick}
-      className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 text-left transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
+      className="min-h-[60px] w-full justify-between gap-3 rounded-xl px-4 text-left"
     >
-      <span className="min-w-0">
-        <span className="block font-medium">{label}</span>
-        <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="shrink-0 text-muted-foreground">{icon}</span>
+        <span className="min-w-0">
+          <span className="block font-medium">{label}</span>
+          <span className="block text-xs font-normal text-muted-foreground">{hint}</span>
+        </span>
       </span>
-      <span aria-hidden="true" className="shrink-0 text-slate-400">
-        →
-      </span>
-    </button>
+      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </Button>
   )
 }

@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
+import { Check, ClipboardList, Timer } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Banner, Card, PrimaryButton, ScreenHeader } from '../components/ui.tsx'
 import { formatTanggal, hitungStatusKedaluwarsa } from '../utils/tanggal.ts'
+import { cn } from '@/lib/utils'
 
 /** Layar persiapan: checklist sebelum membaca strip. */
 export default function PrepareScreen() {
@@ -20,7 +22,7 @@ export default function PrepareScreen() {
           <button
             type="button"
             onClick={() => navigate('/pilih-strip')}
-            className="underline underline-offset-2"
+            className="font-medium underline underline-offset-2"
           >
             Pilih sekarang
           </button>
@@ -47,8 +49,11 @@ export default function PrepareScreen() {
       )}
 
       <Card>
-        <p className="text-sm font-semibold">Daftar periksa</p>
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-2">
+          <ClipboardList className="size-4 text-primary" aria-hidden="true" />
+          <p className="text-sm font-semibold">Daftar periksa</p>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
           Centang setiap item. Lanjut hanya jika semuanya siap.
         </p>
 
@@ -59,38 +64,28 @@ export default function PrepareScreen() {
                 type="button"
                 onClick={() => toggleChecklist(item.key)}
                 aria-pressed={item.done}
-                className={[
+                className={cn(
                   'flex min-h-[56px] w-full items-center gap-3 rounded-xl border px-3 text-left transition-colors',
                   item.done
-                    ? 'border-brand-300 bg-brand-50 dark:border-brand-800 dark:bg-brand-950/40'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800',
-                ].join(' ')}
+                    ? 'border-primary/30 bg-accent'
+                    : 'border-border bg-card hover:bg-muted',
+                )}
               >
                 <span
-                  className={[
-                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2',
+                  className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-md border-2',
                     item.done
-                      ? 'border-brand-500 bg-brand-500 text-white'
-                      : 'border-slate-300 dark:border-slate-600',
-                  ].join(' ')}
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-muted-foreground/40',
+                  )}
                 >
                   {item.done && (
-                    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
-                      <path
-                        d="M5 12.5l4.5 4.5L19 7.5"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <Check className="size-4" strokeWidth={3} aria-hidden="true" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium leading-tight">{item.label}</span>
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    {item.hint}
-                  </span>
+                  <span className="block text-xs text-muted-foreground">{item.hint}</span>
                 </span>
               </button>
             </li>
@@ -100,11 +95,16 @@ export default function PrepareScreen() {
 
       <div className="mt-4 space-y-2">
         <PrimaryButton onClick={() => navigate('/timer')} disabled={belumSiap.length > 0}>
-          {belumSiap.length > 0
-            ? `Sisa ${belumSiap.length} item belum siap`
-            : 'Mulai timer baca'}
+          {belumSiap.length > 0 ? (
+            `Sisa ${belumSiap.length} item belum siap`
+          ) : (
+            <>
+              <Timer className="size-5" aria-hidden="true" />
+              Mulai timer baca
+            </>
+          )}
         </PrimaryButton>
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-center text-xs text-muted-foreground">
           Timer mengikuti waktu baca per pad dari konfigurasi merek.
         </p>
       </div>

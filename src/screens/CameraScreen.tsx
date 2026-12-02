@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, CameraOff, Zap } from 'lucide-react'
 import { useSession } from '../state/useSession.ts'
 import { Banner, PrimaryButton } from '../components/ui.tsx'
 import CameraOverlay from '../components/CameraOverlay.tsx'
@@ -30,8 +31,8 @@ import type { BalasanVision, PermintaanVision } from '../workers/protocol.ts'
  * - shutter hanya aktif bila semua indikator wajib hijau
  * - saat shutter ditekan: ambil 5-10 frame berurutan lalu kirim ke worker
  *
- * Pipeline vision penuh (worker) menyusul pada Tahap 3; pada tahap ini frame
- * burst dihitung rata-ratanya dan hasilnya belum dibaca.
+ * Overlay dan panel kamera memakai warna gelap eksplisit agar tidak
+ * terpengaruh tema terang/gelap/glass global.
  */
 export default function CameraScreen() {
   const navigate = useNavigate()
@@ -267,15 +268,7 @@ export default function CameraScreen() {
           aria-label="Kembali"
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-200 hover:bg-white/10"
         >
-          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-            <path
-              d="M15 5l-7 7 7 7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ArrowLeft className="size-6" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-semibold leading-tight">Ambil foto</h1>
@@ -293,12 +286,7 @@ export default function CameraScreen() {
               kamera.torchNyala ? 'bg-amber-400 text-slate-900' : 'bg-white/10 text-slate-200',
             ].join(' ')}
           >
-            <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-              <path
-                d="M9 2h6l-1 4h3l-2 5h2l-5 11 1-8H9l2-5H8l1-4z"
-                fill="currentColor"
-              />
-            </svg>
+            <Zap className="size-5" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -343,14 +331,7 @@ export default function CameraScreen() {
 
         {kamera.status !== 'aktif' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <svg viewBox="0 0 24 24" fill="none" className="h-10 w-10 text-slate-600" aria-hidden="true">
-              <path
-                d="M3 8.5A2.5 2.5 0 015.5 6h2L9 4h6l1.5 2h2A2.5 2.5 0 0121 8.5v9A2.5 2.5 0 0118.5 20h-13A2.5 2.5 0 013 17.5v-9z"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
-              <circle cx="12" cy="13" r="3.4" stroke="currentColor" strokeWidth="1.6" />
-            </svg>
+            <CameraOff className="size-10 text-slate-600" aria-hidden="true" />
             <p className="text-sm text-slate-400">
               {kamera.status === 'meminta'
                 ? 'Meminta izin kamera...'

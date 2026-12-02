@@ -34,7 +34,7 @@ function Shell() {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-dvh bg-background text-foreground">
       <main
         className={
           fullscreen

@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       state: fileURLToPath(new URL('./src/state', import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {

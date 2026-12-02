@@ -13,6 +13,28 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>StripScan</title>
+    <script>
+      // Terapkan tema sebelum render agar tidak ada kedipan terang/gelap.
+      ;(function () {
+        try {
+          var kunci = 'stripscan.theme.v1'
+          var tersimpan = localStorage.getItem(kunci)
+          var mode =
+            tersimpan === 'light' || tersimpan === 'dark' || tersimpan === 'glass'
+              ? tersimpan
+              : 'system'
+          var gelapSistem =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          var gelap = mode === 'dark' || (mode === 'system' && gelapSistem)
+          var root = document.documentElement
+          root.classList.toggle('dark', gelap)
+          root.setAttribute('data-theme', mode)
+          root.style.colorScheme = gelap ? 'dark' : 'light'
+        } catch (e) {
+          /* localStorage bisa diblokir; abaikan. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Play, Pause, Camera, FastForward } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import RingTimer from '../components/RingTimer.tsx'
 import { PrimaryButton, ScreenHeader } from '../components/ui.tsx'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 
 /**
  * Timer lingkaran per pad.
@@ -83,9 +87,7 @@ export default function TimerScreen() {
     return (
       <div className="mx-auto w-full max-w-[420px] px-4 pt-4">
         <ScreenHeader title="Timer baca" backTo="/persiapan" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Belum ada strip yang dipilih.
-        </p>
+        <p className="text-sm text-muted-foreground">Belum ada strip yang dipilih.</p>
       </div>
     )
   }
@@ -93,6 +95,8 @@ export default function TimerScreen() {
   const proporsi = durasiPadAktif > 0 ? sisaPadAktif / durasiPadAktif : 0
   const menit = Math.floor(sisaDetik / 60)
   const detik = sisaDetik % 60
+  const persenKeseluruhan =
+    totalKeseluruhan > 0 ? ((totalKeseluruhan - sisaDetik) / totalKeseluruhan) * 100 : 0
 
   return (
     <div className="flex min-h-dvh flex-col px-5 py-6">
@@ -104,41 +108,40 @@ export default function TimerScreen() {
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
         <RingTimer value={proporsi}>
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {padAktif?.id ?? '-'}
           </span>
           <span className="tabular text-5xl font-bold tracking-tight">
             {String(menit).padStart(2, '0')}:{String(detik).padStart(2, '0')}
           </span>
-          <span className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <span className="mt-1 text-sm text-muted-foreground">
             {sisaPadAktif} d dari {durasiPadAktif} d
           </span>
         </RingTimer>
 
-        <div className="w-full">
-          <p className="mb-2 text-center text-sm text-slate-500 dark:text-slate-400">
-            Pad aktif: <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {padAktif?.parameter ?? '-'}
-            </span>
+        <div className="w-full max-w-sm">
+          <Progress
+            value={persenKeseluruhan}
+            className="h-2"
+            aria-label="Progres keseluruhan timer"
+          />
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            Pad aktif:{' '}
+            <span className="font-semibold text-foreground">{padAktif?.parameter ?? '-'}</span>
           </p>
 
-          <ol className="scroll-thin mx-auto flex max-h-40 max-w-sm gap-1.5 overflow-y-auto pb-1">
+          <ol className="scroll-thin mx-auto mt-3 flex max-h-40 gap-1.5 overflow-y-auto pb-1">
             {pad.map((p, i) => {
               const aktif = i === indexPad
               const sudahLewat = i < indexPad
               return (
-                <li
-                  key={p.id}
-                  className={[
-                    'shrink-0 rounded-lg px-2 py-1 font-mono text-[11px]',
-                    aktif
-                      ? 'bg-brand-600 font-bold text-white'
-                      : sudahLewat
-                        ? 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                        : 'bg-slate-100 text-slate-500 dark:bg-slate-800/60 dark:text-slate-500',
-                  ].join(' ')}
-                >
-                  {p.id}
+                <li key={p.id} className="shrink-0">
+                  <Badge
+                    variant={aktif ? 'default' : sudahLewat ? 'secondary' : 'outline'}
+                    className="px-2 py-1 font-mono text-[11px]"
+                  >
+                    {p.id}
+                  </Badge>
                 </li>
               )
             })}
@@ -148,22 +151,36 @@ export default function TimerScreen() {
 
       <div className="space-y-2 pb-6">
         {selesai ? (
-          <PrimaryButton onClick={keKamera}>Lanjut ke kamera</PrimaryButton>
+          <PrimaryButton onClick={keKamera}>
+            <Camera className="size-5" aria-hidden="true" />
+            Lanjut ke kamera
+          </PrimaryButton>
         ) : (
           <>
             <PrimaryButton onClick={() => setBerjalan((b) => !b)}>
-              {berjalan ? 'Jeda' : 'Lanjutkan'}
+              {berjalan ? (
+                <>
+                  <Pause className="size-5" aria-hidden="true" />
+                  Jeda
+                </>
+              ) : (
+                <>
+                  <Play className="size-5" aria-hidden="true" />
+                  Lanjutkan
+                </>
+              )}
             </PrimaryButton>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={keKamera}
-              className="min-h-[48px] w-full text-sm font-medium text-slate-500 underline underline-offset-4 hover:text-slate-700 dark:text-slate-400"
+              className="min-h-12 w-full gap-2 text-sm font-medium text-muted-foreground"
             >
+              <FastForward className="size-4" aria-hidden="true" />
               Lewati timer, lanjut sekarang
-            </button>
+            </Button>
           </>
         )}
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-center text-xs text-muted-foreground">
           Baca strip tepat waktu pada setiap pad agar warna stabil.
         </p>
       </div>

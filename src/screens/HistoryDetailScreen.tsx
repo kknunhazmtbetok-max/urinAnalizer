@@ -1,4 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import { FileDown } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Banner, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
@@ -39,6 +41,7 @@ export default function HistoryDetailScreen() {
         </div>
       )}
 
+      {/* Panel analyzer sengaja memakai warna eksplisit, bukan token tema. */}
       <div className="overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-700">
         <div className="flex items-start justify-between border-b border-slate-700 px-4 py-3">
           <p className="font-mono text-xl font-bold tracking-widest text-white tabular">
@@ -80,11 +83,12 @@ export default function HistoryDetailScreen() {
       </div>
 
       <SecondaryButton
-        className="mt-4"
+        className="mt-4 gap-2"
         onClick={() => {
-          alert('Ekspor PDF dan CSV diaktifkan pada Tahap 4.')
+          toast.info('Ekspor PDF dan CSV diaktifkan pada Tahap 4.')
         }}
       >
+        <FileDown className="size-4" aria-hidden="true" />
         Ekspor PDF / CSV
       </SecondaryButton>
     </div>

@@ -1,10 +1,22 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
 
 /*
  * Tema StripScan.
- * Teal = warna utama (aksi/eksplorasi). Amber = peringatan (kualitas, kedaluwarsa).
- * Terang/gelap mengikuti preferensi sistem secara otomatis.
+ *
+ * - primary  : teal #0F766E (aksi, navigasi aktif, fokus)
+ * - warning  : amber #D97706 (kualitas, kedaluwarsa, peta dummy)
+ * - latar    : netral abu muda
+ *
+ * Mode: `light`, `dark` (class `.dark`), `system`, dan `glass`
+ * (`data-theme="glass"`). Layar Hasil & overlay kamera memakai warna eksplisit
+ * (slate) sehingga tidak terpengaruh token global ini.
  */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
@@ -33,7 +45,133 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+
+  --radius: 0.875rem;
+
+  --background: #f4f6f8;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e8edf2;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f6;
+  --muted-foreground: #52606f;
+  --accent: #e6f6f3;
+  --accent-foreground: #0b4f49;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --warning-muted: #fffbeb;
+  --warning-muted-foreground: #92400e;
+  --warning-border: #fcd34d;
+
+  --border: #dfe5ec;
+  --input: #dfe5ec;
+  --ring: #0f766e;
+
+  --chart-1: #0f766e;
+  --chart-2: #14b8a6;
+  --chart-3: #d97706;
+  --chart-4: #64748b;
+  --chart-5: #94a3b8;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f6f3;
+  --sidebar-accent-foreground: #0b4f49;
+  --sidebar-border: #dfe5ec;
+  --sidebar-ring: #0f766e;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #020617;
+  --foreground: #e8eef6;
+  --card: #0b1424;
+  --card-foreground: #e8eef6;
+  --popover: #0b1424;
+  --popover-foreground: #e8eef6;
+
+  --primary: #14b8a6;
+  --primary-foreground: #042f2e;
+  --secondary: #1a283b;
+  --secondary-foreground: #e8eef6;
+  --muted: #131f31;
+  --muted-foreground: #9aa8ba;
+  --accent: #0f2f2c;
+  --accent-foreground: #99f6e4;
+  --destructive: #f87171;
+  --destructive-foreground: #450a0a;
+
+  --warning: #fbbf24;
+  --warning-foreground: #451a03;
+  --warning-muted: rgba(120, 53, 15, 0.35);
+  --warning-muted-foreground: #fde68a;
+  --warning-border: rgba(180, 83, 9, 0.6);
+
+  --border: rgba(148, 163, 184, 0.22);
+  --input: rgba(148, 163, 184, 0.28);
+  --ring: #2dd4bf;
+
+  --chart-1: #2dd4bf;
+  --chart-2: #14b8a6;
+  --chart-3: #fbbf24;
+  --chart-4: #94a3b8;
+  --chart-5: #64748b;
+
+  --sidebar: #0b1424;
+  --sidebar-foreground: #e8eef6;
+  --sidebar-primary: #14b8a6;
+  --sidebar-primary-foreground: #042f2e;
+  --sidebar-accent: #0f2f2c;
+  --sidebar-accent-foreground: #99f6e4;
+  --sidebar-border: rgba(148, 163, 184, 0.22);
+  --sidebar-ring: #2dd4bf;
+}
+
+/*
+ * Tema glass: permukaan tembus pandang di atas gradasi lembut.
+ * Selalu memakai skema terang agar panel analyzer tetap kontras.
+ */
+[data-theme='glass'] {
+  color-scheme: light;
+
+  --background: #eef4f6;
+  --foreground: #0f172a;
+  --card: rgba(255, 255, 255, 0.55);
+  --card-foreground: #0f172a;
+  --popover: rgba(255, 255, 255, 0.92);
+  --popover-foreground: #0f172a;
+
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.72);
+  --secondary-foreground: #0f172a;
+  --muted: rgba(241, 245, 249, 0.72);
+  --muted-foreground: #52606f;
+  --accent: rgba(204, 251, 241, 0.7);
+  --accent-foreground: #0b4f49;
+
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --warning-muted: rgba(254, 243, 199, 0.75);
+  --warning-muted-foreground: #92400e;
+  --warning-border: rgba(217, 119, 6, 0.35);
+
+  --border: rgba(148, 163, 184, 0.35);
+  --input: rgba(148, 163, 184, 0.4);
+  --ring: #0f766e;
 }
 
 html {
@@ -42,26 +180,55 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-slate-100);
-  color: var(--color-slate-900);
-  -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--background);
+  color: var(--foreground);
+  background-attachment: fixed;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: var(--color-slate-950);
-    color: var(--color-slate-100);
+[data-theme='glass'] body {
+  background-image:
+    radial-gradient(1200px 600px at 8% -10%, rgba(15, 118, 110, 0.2), transparent 62%),
+    radial-gradient(900px 520px at 110% 6%, rgba(217, 119, 6, 0.14), transparent 58%),
+    linear-gradient(160deg, #f8fcfc 0%, #e9f1f3 55%, #eef2f7 100%);
+}
+
+/* Permukaan glass: kartu, sheet, dialog, dan bottom nav. */
+[data-theme='glass'] [data-slot='card'],
+[data-theme='glass'] [data-slot='sheet-content'],
+[data-theme='glass'] [data-slot='dialog-content'] {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    0 18px 40px -24px rgba(15, 23, 42, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-theme='glass'] [data-slot='card'] {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+[data-theme='glass'] nav[aria-label='Navigasi utama'] {
+  background-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* Target sentuh: kontrol teks/form minimal 48px (bisa ditimpa utility). */
+@layer base {
+  input:not([type='range']):not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    min-height: 48px;
   }
 }
 
-/* Target sentuh minimal 48px di seluruh kontrol interaktif. */
-button,
-a[role='button'],
-input,
-select,
-textarea {
-  min-height: 48px;
+/* Tombol tutup dialog/sheet tetap mudah disentuh. */
+[data-slot='dialog-close'] [data-slot='button'],
+[data-slot='sheet-close'] [data-slot='button'] {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 /* Angka pada panel hasil harus selalu monospace & rata kolom. */
@@ -72,4 +239,69 @@ textarea {
 /* Scrollbar tipis untuk daftar riwayat. */
 .scroll-thin {
   scrollbar-width: thin;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-warning-muted-foreground: var(--warning-muted-foreground);
+  --color-warning-border: var(--warning-border);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

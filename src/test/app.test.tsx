@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { useEffect } from 'react'
 import App from '../App.tsx'
@@ -7,6 +7,7 @@ import { SessionProvider } from '../state/session.tsx'
 import { useSession } from '../state/useSession.ts'
 import { getStrip, listStrips } from '../data/strips.ts'
 import { buatHasilDummy, formatNomorSampel } from '../data/dummyResult.ts'
+import { ThemeProvider } from '../theme/ThemeProvider.tsx'
 import type { ScanResult } from '../types/strip.ts'
 
 /** Uji alur navigasi Tahap 1: setiap layar harus dapat dirender. */
@@ -30,7 +31,21 @@ function WithResult({ hasil }: { hasil: ScanResult }) {
 beforeEach(() => {
   localStorage.clear()
   cleanup()
+  document.documentElement.classList.remove('dark')
+  document.documentElement.removeAttribute('data-theme')
+  document.documentElement.style.colorScheme = ''
 })
+
+/** Render aplikasi lengkap dengan penyedia tema. */
+function renderDenganTema(path: string) {
+  return render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </ThemeProvider>,
+  )
+}
 
 describe('alur aplikasi', () => {
   it('menampilkan onboarding saat belum selesai', () => {
@@ -68,6 +83,54 @@ describe('konfigurasi strip', () => {
     expect(satuan).toContain('ERY/µL')
     expect(satuan).toContain('mg/dL')
     expect(satuan).toContain('LEU/µL')
+  })
+})
+
+describe('tema', () => {
+  it('menampilkan pilihan tema di Pengaturan dan menerapkan glass', async () => {
+    localStorage.setItem(
+      'stripscan.session.v1',
+      JSON.stringify({
+        onboarded: true,
+        researchMode: false,
+        nomorSampelBerikutnya: 1,
+        stripKey: null,
+        kedaluwarsa: null,
+      }),
+    )
+
+    renderDenganTema('/pengaturan')
+
+    expect(await screen.findByText('Tema tampilan')).toBeInTheDocument()
+    const tabGlass = screen.getByRole('tab', { name: /Glass/i })
+    fireEvent.mouseDown(tabGlass)
+
+    await waitFor(() => {
+      expect(document.documentElement.getAttribute('data-theme')).toBe('glass')
+    })
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(localStorage.getItem('stripscan.theme.v1')).toBe('glass')
+  })
+
+  it('mode gelap memasang class .dark', async () => {
+    localStorage.setItem(
+      'stripscan.session.v1',
+      JSON.stringify({
+        onboarded: true,
+        researchMode: false,
+        nomorSampelBerikutnya: 1,
+        stripKey: null,
+        kedaluwarsa: null,
+      }),
+    )
+
+    renderDenganTema('/pengaturan')
+    fireEvent.mouseDown(await screen.findByRole('tab', { name: /Gelap/i }))
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+    })
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
   })
 })
 

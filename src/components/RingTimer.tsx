@@ -35,7 +35,7 @@ export default function RingTimer({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-slate-200 dark:stroke-slate-800"
+          className="stroke-border"
         />
         <circle
           cx={size / 2}
@@ -46,7 +46,7 @@ export default function RingTimer({
           strokeLinecap="round"
           strokeDasharray={keliling}
           strokeDashoffset={offset}
-          className="stroke-brand-600 transition-[stroke-dashoffset] duration-300 ease-linear dark:stroke-brand-400"
+          className="stroke-primary transition-[stroke-dashoffset] duration-300 ease-linear"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>

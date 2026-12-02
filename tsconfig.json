@@ -10,7 +10,8 @@
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
     "paths": {
-      "state/*": ["src/state/*"]
+      "state/*": ["src/state/*"],
+      "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
     "isolatedModules": true,

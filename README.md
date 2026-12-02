@@ -12,6 +12,7 @@ balance, konversi CIELAB, dan jarak Delta E (CIEDE2000).
 | 1 | Tampilan dan alur (data dummy) | ✅ Selesai |
 | 2 | Kamera dan garis panduan | ✅ Selesai |
 | 3 | Pipeline pembacaan di Web Worker | ✅ Selesai |
+| UI | shadcn/ui, lucide-react, Sonner, tema terang/gelap/glass | ✅ Selesai |
 | 4 | Riwayat, mode penelitian, PWA, deploy | ⏳ |
 
 ## Menjalankan
@@ -55,8 +56,9 @@ npm run check      # lint + test + build sekaligus
    - Lingkaran progres per pad; durasi mengikuti `waktuBacaDetik` tiap pad
      dari konfigurasi (bukan angka tetap).
    - Pad aktif ditandai; bisa dijeda/dilanjutkan, atau dilewati.
-7. **Kamera** (Tahap 1):
-   - Placeholder; tombol tangkap menghasilkan hasil dummy lalu ke layar Hasil.
+7. **Kamera** (Tahap 2–3):
+   - Pratinjau kamera + overlay panduan; tombol tangkap mengirim frame ke worker
+     vision lalu membuka layar Hasil.
 8. **Hasil**:
    - Panel gelap, font monospace putih.
    - Nomor sampel `000001` di kiri atas, merek strip di kanan atas.
@@ -70,15 +72,25 @@ npm run check      # lint + test + build sekaligus
     Mengaktifkan mode penelitian memunculkan link ke layar **Penelitian**
     (tabel nilai RGB/Lab per pad + kolom input manual acuan & waktu baca).
 
-### Memeriksa tema gelap
+### Memeriksa tema
 
-Chrome DevTools → menu ⋮ → **More tools → Rendering → Emulate CSS
-`prefers-color-scheme: dark`**. Tema mengikuti sistem otomatis.
+Buka **Pengaturan → Tema tampilan**, lalu pilih **Terang / Gelap / Sistem / Glass**:
+
+- **Sistem** mengikuti `prefers-color-scheme` perangkat. Di Chrome DevTools bisa
+  disimulasikan lewat ⋮ → **More tools → Rendering → Emulate CSS
+  `prefers-color-scheme: dark`**.
+- **Glass** menampilkan kartu tembus pandang (backdrop blur) di atas gradasi
+  lembut. Bottom nav dan dialog ikut transparan.
+- Pilihan disimpan di `localStorage` (`stripscan.theme.v1`) dan diterapkan
+  sebelum React render lewat skrip kecil di `index.html`, sehingga tidak ada
+  kedipan tema.
+- **Panel Hasil dan overlay kamera tetap gelap/monospace** dengan warna slate
+  eksplisit, tidak ikut berubah saat tema diganti.
 
 ### Memeriksa target sentuh 48 px
 
-Chrome DevTools → device emulator. Semua tombol/field punya
-`min-height: 48px`.
+Chrome DevTools → device emulator. Tombol aksi memakai `min-h-12` (48 px) atau
+lebih; input/textarea minimal 48 px; bottom nav 64 px.
 
 ## Cara memeriksa Tahap 2
 
@@ -99,8 +111,7 @@ Chrome DevTools → device emulator. Semua tombol/field punya
    hijau = siap, amber = peringatan, merah = gagal. **Shutter hanya aktif bila
    keempat indikator hijau.**
 4. Geser slider **Frame burst** (5–10). Saat shutter ditekan, aplikasi mengambil
-   frame berurutan lalu menampilkan hasil dummy (pipeline vision menyusul di
-   Tahap 3).
+   frame berurutan lalu mengirimnya ke worker vision (Tahap 3).
 5. Unit test: `npm test` — mencakup geometri overlay, indikator kualitas,
    capabilities, dan capture burst.
 
@@ -132,7 +143,7 @@ Cara mencoba:
 2. Pastikan keempat indikator hijau, atur **Frame burst** 5–10, tekan shutter.
 3. Hasil pembacaan muncul di layar Hasil. Bila kualitas gagal, pesan penyebab
    tampil di bawah tombol shutter dan tidak berpindah layar.
-4. `npm test` — 171 test, termasuk:
+4. `npm test` — 186 test, termasuk:
    - 34 pasangan uji **CIEDE2000 Sharma** (`color.test.ts`),
    - konversi Lab D65 (putih/merah/hijau/biru + bolak-balik),
    - white balance, CCM, projection profile, gerbang kualitas,
@@ -141,6 +152,44 @@ Cara mencoba:
 > Catatan: peta warna strip masih **dummy** (`dummy: true`), jadi hasil belum
 > bermakna klinis. Pipeline-nya sudah nyata; yang perlu diisi adalah nilai Lab
 > acuan dari kemasan/kalibrasi.
+
+## UI: shadcn/ui dan tema
+
+Komponen UI memakai **shadcn/ui** (Radix + Tailwind v4) dengan ikon
+**lucide-react** dan toast **Sonner**. Konfigurasi ada di `components.json`;
+komponen hasil generate berada di `src/components/ui/`.
+
+- **Button** — `PrimaryButton`/`SecondaryButton` di `src/components/ui.tsx`
+  membungkus `Button` dengan target sentuh 48 px. Tombol ikon, dialog, dan sheet
+  memakai varian shadcn.
+- **Card** — dipakai di Beranda, Pilih strip, Persiapan, Riwayat, Pengaturan,
+  Penelitian, dan Onboarding.
+- **Tabs** — pemilih tema di Pengaturan dan tab Data/Catatan di Mode Penelitian.
+- **Dialog** — konfirmasi "Tampilkan onboarding lagi".
+- **Sheet** — prompt pasang PWA dari bawah layar.
+- **Progress** — kesiapan checklist di Beranda dan progres timer.
+- **Switch** — Mode Penelitian di Pengaturan.
+- **Badge** — penanda `DUMMY`, status keyakinan, dan chip pad pada timer.
+- **Sonner** — menggantikan `alert()` untuk aksi ekspor/simpan Tahap 4.
+
+Token warna ada di `src/index.css`:
+
+| Token | Nilai |
+|-------|-------|
+| `--primary` | teal `#0F766E` (mode gelap: `#14B8A6`) |
+| `--warning` | amber `#D97706` |
+| `--background` | netral abu muda `#F4F6F8` |
+| `--card` | putih (gelap: `#0B1424`; glass: putih 55% + blur) |
+
+Mode gelap memakai class `.dark` pada `<html>`; glass memakai
+`data-theme="glass"`. Logika murni ada di `src/theme/theme.ts` dan diuji di
+`src/theme/theme.test.ts`.
+
+**Pengecualian tema:** layar Hasil (`src/screens/ResultScreen.tsx`) dan overlay
+kamera (`src/components/CameraOverlay.tsx`, `src/screens/CameraScreen.tsx`)
+memakai warna slate eksplisit dan font monospace. Keduanya sengaja tidak
+memakai `bg-card`/`text-foreground` agar warna pad dan panel analyzer tetap
+konsisten di semua tema.
 
 ## Data acuan strip
 
@@ -190,10 +239,15 @@ daftarkan di `src/data/strips.ts` (array `REGISTRY`).
 src/
   screens/    Onboarding, Home, PickStrip, Prepare, Timer, Camera,
               Result, History, HistoryDetail, Settings, Research
+  components/ AppShell, BottomNav, InstallPrompt, CameraOverlay,
+              RingTimer, StatusIndicators, ui.tsx
+  components/ui/  komponen shadcn (button, card, tabs, dialog, sheet,
+                  progress, switch, badge, sonner, input, label, textarea)
   camera/     useCamera, constraints, capabilities, overlayGeometry,
               qualityIndicators, capture, frameAnalysis
   vision/     color, whitebalance, ccm, quality, padDetect, readPads,
               pipeline, pixels
+  theme/      theme.ts, ThemeProvider.tsx, themeContext.ts, useTheme.ts
   data/       strips/*.json, db.ts
   workers/    vision.worker.ts, protocol.ts
   state/      session.tsx, useSession.ts, checklist.ts

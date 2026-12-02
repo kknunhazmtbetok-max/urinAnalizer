@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Camera, CheckCircle2, ScanLine, ShieldAlert, Smartphone } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Banner, PrimaryButton } from '../components/ui.tsx'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 /**
  * Onboarding sekali saja.
@@ -45,12 +48,8 @@ export default function OnboardingScreen() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col px-5 py-8">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
-          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-            <rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M7 7h10" stroke="currentColor" strokeWidth="1.8" />
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
-          </svg>
+        <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <ScanLine className="size-6" aria-hidden="true" />
         </div>
         <span className="text-xl font-bold tracking-tight">StripScan</span>
       </div>
@@ -60,19 +59,24 @@ export default function OnboardingScreen() {
           <h1 className="text-2xl font-bold leading-tight tracking-tight">
             Baca strip urin dari kamera HP
           </h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
             StripScan memotret strip urin Anda lalu membandingkan warna setiap pad dengan peta
             warna acuan. Hasilnya ditampilkan seperti layar urine analyzer.
           </p>
         </section>
 
         <Banner variant="warn" title="Ini alat skrining, bukan diagnosis">
-          Hasil tidak dapat menggantikan pemeriksaan laboratorium dan diagnosis tenaga
-          kesehatan. Jangan gunakan untuk memutuskan pengobatan.
+          <span className="flex gap-2">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              Hasil tidak dapat menggantikan pemeriksaan laboratorium dan diagnosis tenaga
+              kesehatan. Jangan gunakan untuk memutuskan pengobatan.
+            </span>
+          </span>
         </Banner>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Siapkan sebelum mulai
           </h2>
           <ul className="space-y-2.5">
@@ -90,46 +94,46 @@ export default function OnboardingScreen() {
                 isi: 'Pencahayaan baik dan tidak berubah-ubah selama pembacaan.',
               },
             ].map((item) => (
-              <li
-                key={item.judul}
-                className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-200">
-                  ✓
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{item.judul}</p>
-                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{item.isi}</p>
-                </div>
+              <li key={item.judul}>
+                <Card className="flex-row gap-3 p-3">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{item.judul}</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{item.isi}</p>
+                  </div>
+                </Card>
               </li>
             ))}
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Izin kamera
           </h2>
-          <button
-            type="button"
-            onClick={mintaIzinKamera}
-            className={[
-              'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border px-5 text-base font-medium transition-colors',
-              kameraDiminta
-                ? 'border-brand-300 bg-brand-50 text-brand-800 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-200'
-                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100',
-            ].join(' ')}
+          <Button
+            variant={kameraDiminta ? 'secondary' : 'outline'}
+            onClick={() => void mintaIzinKamera()}
+            className="min-h-12 w-full gap-2 rounded-xl text-base"
           >
-            {kameraDiminta ? 'Izin kamera diberikan ✓' : 'Izinkan akses kamera'}
-          </button>
-          {kameraPesan && <p className="text-xs text-slate-500 dark:text-slate-400">{kameraPesan}</p>}
+            {kameraDiminta ? (
+              <CheckCircle2 className="size-5 text-primary" aria-hidden="true" />
+            ) : (
+              <Camera className="size-5" aria-hidden="true" />
+            )}
+            {kameraDiminta ? 'Izin kamera diberikan' : 'Izinkan akses kamera'}
+          </Button>
+          {kameraPesan && <p className="text-xs text-muted-foreground">{kameraPesan}</p>}
         </section>
       </div>
 
-      <div className="sticky bottom-0 space-y-2 bg-gradient-to-t from-slate-100 via-slate-100 to-transparent pt-4 dark:from-slate-950 dark:via-slate-950">
+      <div className="sticky bottom-0 space-y-2 bg-gradient-to-t from-background via-background to-transparent pt-4">
         <PrimaryButton onClick={selesai}>Mulai memeriksa</PrimaryButton>
-        <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-          Pasang ke layar utama lewat menu browser (Tambahkan ke Layar Utama).
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+          <Smartphone className="size-3.5" aria-hidden="true" />
+          Pasang ke layar utama lewat menu browser.
         </p>
       </div>
     </div>
