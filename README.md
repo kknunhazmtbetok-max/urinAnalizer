@@ -10,7 +10,7 @@ balance, konversi CIELAB, dan jarak Delta E (CIEDE2000).
 | Tahap | Isi | Status |
 |-------|-----|--------|
 | 1 | Tampilan dan alur (data dummy) | ✅ Selesai |
-| 2 | Kamera dan garis panduan | ⏳ Menunggu persetujuan |
+| 2 | Kamera dan garis panduan | ✅ Selesai |
 | 3 | Pipeline pembacaan di Web Worker | ⏳ |
 | 4 | Riwayat, mode penelitian, PWA, deploy | ⏳ |
 
@@ -80,6 +80,34 @@ Chrome DevTools → menu ⋮ → **More tools → Rendering → Emulate CSS
 Chrome DevTools → device emulator. Semua tombol/field punya
 `min-height: 48px`.
 
+## Cara memeriksa Tahap 2
+
+1. Jalankan `npm run dev`, lalu buka di **Chrome Android** (HTTPS atau
+   `localhost`, karena kamera butuh secure context). Di desktop bisa memakai
+   webcam atau emulator kamera DevTools
+   (⋮ → **More tools → Sensors → Camera**).
+2. Buka alur sampai layar **Kamera**. Yang harus terlihat:
+   - Pratinjau kamera belakang aktif. Bila izin ditolak, muncul pesan spesifik.
+   - **Satu** garis vertikal hijau di tengah (tempat strip diluruskan).
+   - **N tanda horizontal** sesuai `jumlahPad` merek (11 untuk Merek A,
+     8 untuk Merek B) — bukan angka hardcode.
+   - Bingkai kartu referensi di sisi kiri strip.
+   - Banner amber "Sebagian fitur kamera tidak tersedia" bila kamera tidak
+     mendukung exposure / white balance / fokus / torch; alur tetap berjalan.
+   - Tombol sentera hanya muncul bila `torch` didukung.
+3. **Indikator live** (Posisi, Cahaya, Fokus, Kartu) diperbarui tiap ~350 ms:
+   hijau = siap, amber = peringatan, merah = gagal. **Shutter hanya aktif bila
+   keempat indikator hijau.**
+4. Geser slider **Frame burst** (5–10). Saat shutter ditekan, aplikasi mengambil
+   frame berurutan lalu menampilkan hasil dummy (pipeline vision menyusul di
+   Tahap 3).
+5. Unit test: `npm test` — mencakup geometri overlay, indikator kualitas,
+   capabilities, dan capture burst.
+
+> Catatan: penguncian exposure/white balance/fokus memakai `applyConstraints`
+> dengan `advanced` dan hanya dikirim untuk fitur yang dilaporkan
+> `getCapabilities()`. Kegagalan tidak menghentikan alur.
+
 ## Data acuan strip
 
 Konfigurasi per merek ada di `src/data/strips/*.json`:
@@ -128,7 +156,8 @@ daftarkan di `src/data/strips.ts` (array `REGISTRY`).
 src/
   screens/    Onboarding, Home, PickStrip, Prepare, Timer, Camera,
               Result, History, HistoryDetail, Settings, Research
-  camera/     (Tahap 2) hook useCamera, constraints, deteksi capabilities
+  camera/     useCamera, constraints, capabilities, overlayGeometry,
+              qualityIndicators, capture, frameAnalysis
   vision/     (Tahap 3) quality, whitebalance, ccm, color, padDetect, readPads
   data/       strips/*.json, db.ts
   workers/    (Tahap 3) vision.worker.ts
