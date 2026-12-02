@@ -1,85 +1,152 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
-import { ChevronRight, FileDown, History as HistoryIcon } from 'lucide-react'
-import { useSession } from 'state/useSession.ts'
+import { ChevronRight, FileSpreadsheet, FileText, History as HistoryIcon } from 'lucide-react'
 import { Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
+import { daftarScan } from '../data/db.ts'
+import { csvRiwayat } from '../utils/csv.ts'
+import { buatPdfRiwayat } from '../utils/pdf.ts'
+import { namaBerkas, unduhBlob } from '../utils/unduh.ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
 /**
  * Riwayat pemeriksaan.
  *
- * Tahap 1: hanya hasil pada sesi berjalan (belum ada IndexedDB).
- * Tahap 4: daftar penuh dari Dexie/IndexedDB + ekspor PDF & CSV.
+ * Daftar penuh dibaca dari IndexedDB (Dexie) sehingga tetap ada setelah
+ * aplikasi ditutup. Ekspor CSV dan PDF memakai seluruh isi riwayat.
  */
 export default function HistoryScreen() {
-  const { result } = useSession()
+  const scans = useLiveQuery(() => daftarScan(), [])
+  const [mengekspor, setMengekspor] = useState(false)
+
+  const adaRiwayat = (scans?.length ?? 0) > 0
+
+  const eksporCsv = async () => {
+    setMengekspor(true)
+    try {
+      const data = scans ?? (await daftarScan())
+      if (data.length === 0) {
+        toast.info('Belum ada riwayat untuk diekspor.')
+        return
+      }
+      unduhBlob(
+        new Blob([csvRiwayat(data)], { type: 'text/csv;charset=utf-8' }),
+        namaBerkas('stripscan-riwayat', 'csv'),
+      )
+      toast.success(`${data.length} pemeriksaan diekspor ke CSV.`)
+    } catch {
+      toast.error('Gagal mengekspor CSV.')
+    } finally {
+      setMengekspor(false)
+    }
+  }
+
+  const eksporPdf = async () => {
+    setMengekspor(true)
+    try {
+      const data = scans ?? (await daftarScan())
+      if (data.length === 0) {
+        toast.info('Belum ada riwayat untuk diekspor.')
+        return
+      }
+      unduhBlob(buatPdfRiwayat(data), namaBerkas('stripscan-riwayat', 'pdf'))
+      toast.success('Ringkasan riwayat diunduh sebagai PDF.')
+    } catch {
+      toast.error('Gagal mengekspor PDF.')
+    } finally {
+      setMengekspor(false)
+    }
+  }
 
   return (
     <div>
-      <ScreenHeader title="Riwayat" subtitle="Hasil pemeriksaan tersimpan di perangkat ini" />
+      <ScreenHeader title="Riwayat" subtitle="Tersimpan lokal di perangkat ini" />
 
-      {result ? (
-        <ul className="space-y-3">
-          <li>
-            <Link to={`/riwayat/${result.id}`} className="block">
-              <Card className="transition-colors hover:bg-muted">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-mono text-lg font-bold tracking-widest text-foreground">
-                      {result.nomorSampel}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {formatWaktu(result.dibuatPada)}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {result.dummy && (
-                      <Badge
-                        variant="outline"
-                        className="border-warning-border bg-warning-muted text-warning-muted-foreground"
-                      >
-                        DUMMY
-                      </Badge>
-                    )}
-                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
-                  </div>
-                </div>
-                <p className="mt-2 truncate text-sm text-muted-foreground">
-                  {result.merek} · {result.rows.length} pad
-                </p>
-              </Card>
-            </Link>
-          </li>
-        </ul>
-      ) : (
+      {scans === undefined ? (
+        <Card>
+          <p className="text-sm text-muted-foreground">Memuat riwayat…</p>
+        </Card>
+      ) : scans.length === 0 ? (
         <Card>
           <div className="flex items-center gap-2">
             <HistoryIcon className="size-4 text-primary" aria-hidden="true" />
             <p className="text-sm font-medium">Belum ada riwayat</p>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Hasil pemeriksaan yang disimpan akan muncul di sini. Penyimpanan penuh ke
-            IndexedDB aktif pada Tahap 4.
+            Setiap pemeriksaan yang berhasil dibaca otomatis tersimpan di perangkat ini.
           </p>
           <Button asChild className="mt-3 min-h-12 w-full rounded-xl">
             <Link to="/periksa">Mulai pemeriksaan</Link>
           </Button>
         </Card>
+      ) : (
+        <>
+          <p className="mb-2 text-xs text-muted-foreground">
+            {scans.length} pemeriksaan · terbaru lebih dulu
+          </p>
+          <ul className="space-y-3">
+            {scans.map((scan) => (
+              <li key={scan.id}>
+                <Link to={`/riwayat/${scan.id}`} className="block">
+                  <Card className="transition-colors hover:bg-muted">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-lg font-bold tracking-widest text-foreground">
+                          {scan.nomorSampel}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {formatWaktu(scan.dibuatPada)}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {scan.dummy && (
+                          <Badge
+                            variant="outline"
+                            className="border-warning-border bg-warning-muted text-warning-muted-foreground"
+                          >
+                            DUMMY
+                          </Badge>
+                        )}
+                        <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                      </div>
+                    </div>
+                    <p className="mt-2 truncate text-sm text-muted-foreground">
+                      {scan.merek} · {scan.rows.length} pad
+                    </p>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
-      <div className="mt-4">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <SecondaryButton
-          className="gap-2"
-          onClick={() => {
-            toast.info('Ekspor PDF dan CSV diaktifkan pada Tahap 4.')
-          }}
+          className="gap-2 px-3"
+          disabled={!adaRiwayat || mengekspor}
+          onClick={() => void eksporCsv()}
         >
-          <FileDown className="size-4" aria-hidden="true" />
-          Ekspor PDF / CSV
+          <FileSpreadsheet className="size-4" aria-hidden="true" />
+          Ekspor CSV
+        </SecondaryButton>
+        <SecondaryButton
+          className="gap-2 px-3"
+          disabled={!adaRiwayat || mengekspor}
+          onClick={() => void eksporPdf()}
+        >
+          <FileText className="size-4" aria-hidden="true" />
+          Ekspor PDF
         </SecondaryButton>
       </div>
+      {adaRiwayat && (
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          CSV berisi satu baris per pad, termasuk RGB, Lab, dan keyakinan.
+        </p>
+      )}
     </div>
   )
 }

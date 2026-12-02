@@ -13,7 +13,7 @@ balance, konversi CIELAB, dan jarak Delta E (CIEDE2000).
 | 2 | Kamera dan garis panduan | ✅ Selesai |
 | 3 | Pipeline pembacaan di Web Worker | ✅ Selesai |
 | UI | shadcn/ui, lucide-react, Sonner, tema terang/gelap/glass | ✅ Selesai |
-| 4 | Riwayat, mode penelitian, PWA, deploy | ⏳ |
+| 4 | Riwayat Dexie, mode penelitian, ekspor CSV/PDF, PWA, deploy | ✅ Selesai |
 
 ## Menjalankan
 
@@ -143,7 +143,7 @@ Cara mencoba:
 2. Pastikan keempat indikator hijau, atur **Frame burst** 5–10, tekan shutter.
 3. Hasil pembacaan muncul di layar Hasil. Bila kualitas gagal, pesan penyebab
    tampil di bawah tombol shutter dan tidak berpindah layar.
-4. `npm test` — 186 test, termasuk:
+4. `npm test` — 208 test, termasuk:
    - 34 pasangan uji **CIEDE2000 Sharma** (`color.test.ts`),
    - konversi Lab D65 (putih/merah/hijau/biru + bolak-balik),
    - white balance, CCM, projection profile, gerbang kualitas,
@@ -152,6 +152,58 @@ Cara mencoba:
 > Catatan: peta warna strip masih **dummy** (`dummy: true`), jadi hasil belum
 > bermakna klinis. Pipeline-nya sudah nyata; yang perlu diisi adalah nilai Lab
 > acuan dari kemasan/kalibrasi.
+
+## Cara memeriksa Tahap 4
+
+### Riwayat (IndexedDB)
+
+1. Lakukan pemeriksaan sampai layar **Hasil**.
+2. Buka **Riwayat**. Hasil otomatis tersimpan (satu kartu per pemeriksaan) dan
+   tetap ada setelah halaman dimuat ulang atau aplikasi ditutup.
+3. Buka salah satu kartu → detail dimuat berdasarkan id dari IndexedDB.
+4. Tombol **Ekspor CSV** dan **Ekspor PDF** mengunduh seluruh riwayat.
+   CSV berisi satu baris per pad (RGB, Lab, keyakinan); PDF berisi ringkasan
+   yang otomatis terbagi ke beberapa halaman bila panjang.
+5. Di **Detail hasil** tersedia ekspor CSV/PDF untuk satu pemeriksaan.
+6. Data tersimpan di browser ini saja. Menghapus data situs (Chrome:
+   **Settings → Privacy → Site data**) juga menghapus riwayat.
+
+### Mode penelitian
+
+1. Aktifkan **Pengaturan → Mode Penelitian**.
+2. Lakukan pemeriksaan. Saat memindai, satu frame mentah (JPEG) ikut disimpan
+   bersama hasil; RGB dan Lab per pad sudah tersimpan di setiap hasil.
+3. Buka **Mode Penelitian** (dari Pengaturan). Pilih sampel terbaru, isi kolom
+   **Acuan** dan **Waktu (s)** per pad, lalu **Simpan data penelitian**.
+   Menyimpan ulang memperbarui rekaman yang sama, bukan menduplikasi.
+4. **Ekspor CSV penelitian** mengunduh semua rekaman: nomor sampel, waktu, merek,
+   pad, hasil terbaca, RGB, Lab, keyakinan, acuan, waktu baca, catatan, dan
+   penanda foto.
+5. Foto mentah hanya tersedia bila Mode Penelitian sudah aktif **sebelum**
+   pemindaian. Bila diaktifkan belakangan, tabel tetap bisa diisi tanpa foto.
+
+### PWA dan offline
+
+```bash
+npm run build
+npm run preview   # http://localhost:4173
+```
+
+1. Buka di Chrome. DevTools → **Application → Manifest**:
+   nama, ikon 192/512, dan ikon maskable tampil tanpa error.
+2. **Application → Service Workers**: `sw.js` berstatus *activated and is
+   running*. Muat ulang sekali agar seluruh aset masuk precache.
+3. Centang **Offline** di DevTools lalu muat ulang. Aplikasi tetap terbuka,
+   navigasi antar layar berjalan, dan riwayat dari IndexedDB tetap terbaca.
+   (Kamera tetap butuh izin/akses perangkat.)
+4. Prompt **Pasang StripScan** muncul dari bawah layar di Chrome/Edge/Android
+   setelah kriteria install terpenuhi. Di iOS Safari gunakan
+   **Share → Add to Home Screen**.
+
+Ikon PWA dibuat ulang tanpa dependensi dengan `node scripts/buat-ikon.mjs`.
+
+> Service worker tidak aktif di `npm run dev` (agar hot reload tidak
+> terganggu). Selalu uji offline lewat `npm run build && npm run preview`.
 
 ## UI: shadcn/ui dan tema
 
@@ -248,10 +300,13 @@ src/
   vision/     color, whitebalance, ccm, quality, padDetect, readPads,
               pipeline, pixels
   theme/      theme.ts, ThemeProvider.tsx, themeContext.ts, useTheme.ts
-  data/       strips/*.json, db.ts
+  data/       strips/*.json, strips.ts, db.ts (Dexie), dummyResult.ts
   workers/    vision.worker.ts, protocol.ts
   state/      session.tsx, useSession.ts, checklist.ts
-  utils/      tanggal.ts
+  utils/      tanggal.ts, csv.ts, pdf.ts, unduh.ts
+public/
+  favicon.svg, icons/ (192, 512, maskable, apple-touch)
+scripts/      gen-dummy-lab.mjs, buat-ikon.mjs
 ```
 
 ## Deploy ke Vercel
@@ -267,7 +322,13 @@ vercel --prod   # produksi
 Atau hubungkan repo di dashboard Vercel: framework **Vite**, build command
 `npm run build`, output directory `dist`.
 
-HTTPS otomatis dari Vercel — wajib agar `getUserMedia` bisa diakses (Tahap 2).
+`vercel.json` mengecualikan `sw.js`, `manifest.webmanifest`, `workbox-*`,
+`/icons/`, `/assets/`, dan `favicon.svg` dari rewrite SPA, serta mengatur cache:
+service worker tidak di-cache lama, aset ber-hash di-cache permanen.
+
+HTTPS otomatis dari Vercel — wajib agar `getUserMedia` dan service worker bisa
+diakses (Tahap 2 & 4). Setelah deploy, ulangi pemeriksaan PWA di atas pada
+domain produksi.
 
 ## Peringatan
 

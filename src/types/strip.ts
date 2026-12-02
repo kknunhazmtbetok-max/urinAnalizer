@@ -81,4 +81,9 @@ export interface ScanResult {
   /** true bila peta warna yang dipakai masih dummy */
   dummy: boolean
   rows: PadReading[]
+  /**
+   * Foto mentah (JPEG) bila mode penelitian aktif saat pemindaian.
+   * Disimpan bersama hasil di IndexedDB.
+   */
+  fotoMentah?: Blob | null
 }

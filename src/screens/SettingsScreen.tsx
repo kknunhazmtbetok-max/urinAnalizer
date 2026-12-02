@@ -148,7 +148,7 @@ export default function SettingsScreen() {
         <dl className="mt-2 space-y-1.5 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Versi</dt>
-            <dd className="font-mono">0.1.0 · Tahap 3</dd>
+            <dd className="font-mono">0.1.0 · Tahap 4</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Tema</dt>

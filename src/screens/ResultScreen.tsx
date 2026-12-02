@@ -4,6 +4,9 @@ import { ArrowRight, FileDown, RotateCcw, Save } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Banner, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
+import { namaBerkas, unduhBlob } from '../utils/unduh.ts'
+import { buatPdfHasil } from '../utils/pdf.ts'
+import { simpanScan } from '../data/db.ts'
 import { Button } from '@/components/ui/button'
 import type { PadReading } from '../types/strip.ts'
 
@@ -30,6 +33,23 @@ export default function ResultScreen() {
         </SecondaryButton>
       </div>
     )
+  }
+
+  const hasil = result
+
+  const simpan = async () => {
+    try {
+      await simpanScan(hasil)
+      toast.success('Hasil tersimpan di riwayat perangkat ini.')
+      navigate('/riwayat')
+    } catch {
+      toast.error('Gagal menyimpan hasil. Penyimpanan perangkat mungkin penuh.')
+    }
+  }
+
+  const eksporPdf = () => {
+    unduhBlob(buatPdfHasil(hasil), namaBerkas(`stripscan-${hasil.nomorSampel}`, 'pdf', hasil.dibuatPada))
+    toast.success('PDF hasil diunduh.')
   }
 
   return (
@@ -125,15 +145,13 @@ export default function ResultScreen() {
           <ActionRow
             icon={<Save className="size-4" aria-hidden="true" />}
             label="Simpan hasil"
-            onClick={() => navigate('/riwayat')}
+            onClick={() => void simpan()}
             hint="Simpan ke riwayat di perangkat ini"
           />
           <ActionRow
             icon={<FileDown className="size-4" aria-hidden="true" />}
             label="Bagikan PDF"
-            onClick={() => {
-              toast.info('Ekspor PDF diaktifkan pada Tahap 4.')
-            }}
+            onClick={eksporPdf}
             hint="Unduh hasil sebagai berkas PDF"
           />
         </div>

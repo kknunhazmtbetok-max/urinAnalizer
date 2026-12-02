@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="StripScan">
+  <defs>
+    <linearGradient id="latar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14B8A6" />
+      <stop offset="1" stop-color="#0F766E" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#latar)" />
+  <rect x="25" y="12" width="14" height="40" rx="3" fill="#FFFFFF" />
+  <rect x="28.5" y="17" width="7" height="7" rx="1.4" fill="#D97706" />
+  <rect x="28.5" y="27" width="7" height="7" rx="1.4" fill="#E11D48" />
+  <rect x="28.5" y="37" width="7" height="7" rx="1.4" fill="#2563EB" />
+</svg>

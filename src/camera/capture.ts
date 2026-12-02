@@ -79,6 +79,29 @@ export function tidur(ms: number): Promise<void> {
 }
 
 /**
+ * Ubah satu frame menjadi Blob gambar (JPEG) untuk disimpan di IndexedDB
+ * pada mode penelitian. Mengembalikan null bila canvas/toBlob tidak tersedia.
+ */
+export function frameKeBlob(
+  frame: ImageData,
+  tipe = 'image/jpeg',
+  kualitas = 0.85,
+): Promise<Blob | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = frame.width
+  canvas.height = frame.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return Promise.resolve(null)
+
+  ctx.putImageData(frame, 0, 0)
+  if (typeof canvas.toBlob !== 'function') return Promise.resolve(null)
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), tipe, kualitas)
+  })
+}
+
+/**
  * Rata-ratakan beberapa frame RGB menjadi satu frame RGB.
  *
  * Averaging menurunkan noise sensor dan meratakan AUTO-exposure yang

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { ArrowLeft, CameraOff, Zap } from 'lucide-react'
 import { useSession } from '../state/useSession.ts'
 import { Banner, PrimaryButton } from '../components/ui.tsx'
 import CameraOverlay from '../components/CameraOverlay.tsx'
 import StatusIndicators from '../components/StatusIndicators.tsx'
 import { useCamera } from '../camera/useCamera.ts'
-import { ambilBurstFrame, normalisasiJumlahFrame } from '../camera/capture.ts'
+import { ambilBurstFrame, frameKeBlob, normalisasiJumlahFrame } from '../camera/capture.ts'
 import { hitungPanduan } from '../camera/overlayGeometry.ts'
 import {
   gabungIndikator,
@@ -19,6 +20,7 @@ import {
 } from '../camera/qualityIndicators.ts'
 import type { StatusIndikatorKamera } from '../camera/qualityIndicators.ts'
 import { formatNomorSampel } from '../data/dummyResult.ts'
+import { simpanScan } from '../data/db.ts'
 import { rgbaKeRgb } from '../vision/pixels.ts'
 import type { BalasanVision, PermintaanVision } from '../workers/protocol.ts'
 
@@ -36,7 +38,7 @@ import type { BalasanVision, PermintaanVision } from '../workers/protocol.ts'
  */
 export default function CameraScreen() {
   const navigate = useNavigate()
-  const { strip, naikkanNomorSampel, setResult } = useSession()
+  const { strip, researchMode, naikkanNomorSampel, setResult } = useSession()
   const kamera = useCamera()
 
   const wrapRef = useRef<HTMLDivElement | null>(null)
@@ -163,6 +165,8 @@ export default function CameraScreen() {
     let worker: Worker | null = null
     let batas: number | null = null
     let selesaiSudah = false
+    let fotoMentah: Blob | null = null
+    const id = `scan-${Date.now()}`
 
     const selesai = (balasan: BalasanVision) => {
       if (selesaiSudah) return
@@ -183,11 +187,17 @@ export default function CameraScreen() {
         return
       }
 
-      setResult({
+      const record = {
         ...hasil.hasil,
-        id: `scan-${Date.now()}`,
+        id,
         dibuatPada: Date.now(),
+        fotoMentah,
+      }
+      // Simpan otomatis agar Riwayat tetap lengkap tanpa aksi tambahan.
+      void simpanScan(record).catch(() => {
+        toast.error('Hasil tidak dapat disimpan ke riwayat. Penyimpanan mungkin penuh.')
       })
+      setResult(record)
       navigate('/hasil')
     }
 
@@ -211,8 +221,13 @@ export default function CameraScreen() {
       }
       setPesanBurst(`${frames.length} frame diambil, sedang dianalisis...`)
 
+      // Simpan satu frame mentah untuk mode penelitian. Harus dibuat SEBELUM
+      // buffer frame ditransfer ke worker (setelah transfer, data terlepas).
+      if (researchMode && frames[0]) {
+        fotoMentah = await frameKeBlob(frames[0])
+      }
+
       const nomor = naikkanNomorSampel()
-      const id = `scan-${Date.now()}`
       const permintaan: PermintaanVision = {
         tipe: 'baca',
         id,
@@ -252,6 +267,7 @@ export default function CameraScreen() {
   }, [
     kamera.videoRef,
     strip,
+    researchMode,
     jumlahFrame,
     naikkanNomorSampel,
     setResult,

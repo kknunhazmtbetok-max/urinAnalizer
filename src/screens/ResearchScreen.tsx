@@ -1,26 +1,103 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
-import { FileDown, Save } from 'lucide-react'
+import { FileSpreadsheet, Save } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  ambilPenelitian,
+  ambilScanTerbaru,
+  buatRecordPenelitian,
+  daftarPenelitian,
+  simpanPenelitian,
+} from '../data/db.ts'
+import { csvPenelitian } from '../utils/csv.ts'
+import { namaBerkas, unduhBlob } from '../utils/unduh.ts'
+import { formatWaktu } from '../utils/tanggal.ts'
 
 /**
  * Mode Penelitian.
  *
- * Tahap 1: kerangka UI — tabel input manual untuk hasil alat acuan dan waktu baca.
- * Tahap 4: simpan foto mentah + RGB/Lab per pad ke IndexedDB, ekspor CSV.
+ * Menyimpan foto mentah (bila mode aktif saat memindai), RGB/Lab per pad,
+ * hasil alat acuan, dan waktu baca ke IndexedDB. Data dapat diekspor ke CSV
+ * untuk analisis di spreadsheet.
  */
 export default function ResearchScreen() {
   const { strip, result } = useSession()
   const [catatan, setCatatan] = useState('')
   const [acuan, setAcuan] = useState<Record<string, string>>({})
   const [waktuBaca, setWaktuBaca] = useState<Record<string, string>>({})
+  const [menyimpan, setMenyimpan] = useState(false)
 
-  const rows = result?.rows ?? []
+  // Setelah halaman dimuat ulang, `result` sesi kosong; pakai hasil terbaru
+  // dari IndexedDB supaya data penelitian tetap bisa dilengkapi.
+  const hasilTerbaru = useLiveQuery(() => ambilScanTerbaru(), [])
+  const scan = result ?? hasilTerbaru ?? null
+  const rows = scan?.rows ?? []
+
+  const tersimpan = useLiveQuery(
+    () => (scan ? ambilPenelitian(scan.id) : Promise.resolve(undefined)),
+    [scan?.id],
+  )
+
+  useEffect(() => {
+    if (!tersimpan) {
+      // Sampel baru / belum punya rekaman: kosongkan input manual agar tidak
+      // terbawa dari sampel sebelumnya.
+      setCatatan('')
+      setAcuan({})
+      setWaktuBaca({})
+      return
+    }
+    setCatatan(tersimpan.catatan)
+    setAcuan(Object.fromEntries(tersimpan.pad.map((p) => [p.padId, p.acuan])))
+    setWaktuBaca(
+      Object.fromEntries(
+        tersimpan.pad.map((p) => [
+          p.padId,
+          p.waktuBacaDetik === null ? '' : String(p.waktuBacaDetik),
+        ]),
+      ),
+    )
+  }, [tersimpan, scan?.id])
+
+  const simpan = async () => {
+    if (!scan) {
+      toast.error('Belum ada hasil pemeriksaan untuk disimpan.')
+      return
+    }
+    setMenyimpan(true)
+    try {
+      const record = buatRecordPenelitian({ scan, catatan, acuan, waktuBaca })
+      await simpanPenelitian(record)
+      toast.success('Data penelitian tersimpan di perangkat ini.')
+    } catch {
+      toast.error('Gagal menyimpan data penelitian. Penyimpanan mungkin penuh.')
+    } finally {
+      setMenyimpan(false)
+    }
+  }
+
+  const eksporCsv = async () => {
+    try {
+      const semua = await daftarPenelitian()
+      if (semua.length === 0) {
+        toast.info('Belum ada data penelitian tersimpan. Simpan dulu sebelum ekspor.')
+        return
+      }
+      unduhBlob(
+        new Blob([csvPenelitian(semua)], { type: 'text/csv;charset=utf-8' }),
+        namaBerkas('stripscan-penelitian', 'csv'),
+      )
+      toast.success(`${semua.length} rekaman penelitian diekspor ke CSV.`)
+    } catch {
+      toast.error('Gagal mengekspor CSV penelitian.')
+    }
+  }
 
   return (
     <div>
@@ -31,12 +108,24 @@ export default function ResearchScreen() {
       />
 
       <Card>
-        <p className="text-sm font-semibold">Sampel berjalan</p>
+        <p className="text-sm font-semibold">Sampel</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {result
-            ? `Sampel ${result.nomorSampel} · ${result.merek}`
-            : 'Belum ada hasil pada sesi ini. Lakukan pemeriksaan lebih dulu.'}
+          {scan
+            ? `Sampel ${scan.nomorSampel} · ${scan.merek} · ${formatWaktu(scan.dibuatPada)}`
+            : 'Belum ada hasil tersimpan. Lakukan pemeriksaan lebih dulu.'}
         </p>
+        {scan && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            {scan.fotoMentah
+              ? 'Foto mentah tersedia dan akan disimpan bersama data penelitian.'
+              : 'Foto mentah tidak tersedia. Aktifkan Mode Penelitian sebelum memindai agar foto ikut tersimpan.'}
+          </p>
+        )}
+        {tersimpan && (
+          <p className="mt-2 text-xs font-medium text-primary">
+            Rekaman penelitian sudah ada — menyimpan lagi akan memperbaruinya.
+          </p>
+        )}
       </Card>
 
       <Tabs defaultValue="data" className="mt-3">
@@ -58,7 +147,7 @@ export default function ResearchScreen() {
               </p>
 
               <div className="scroll-thin mt-3 overflow-x-auto">
-                <table className="w-full min-w-[420px] text-left text-xs">
+                <table className="w-full min-w-[440px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-border">
                       <th scope="col" className="py-2 pr-2 font-medium">Pad</th>
@@ -97,6 +186,7 @@ export default function ResearchScreen() {
                           <Input
                             type="number"
                             inputMode="decimal"
+                            min={0}
                             aria-label={`Waktu baca ${row.padId}`}
                             value={waktuBaca[row.padId] ?? ''}
                             onChange={(e) =>
@@ -141,26 +231,24 @@ export default function ResearchScreen() {
       <div className="mt-4 space-y-2">
         <SecondaryButton
           className="gap-2"
-          onClick={() => {
-            toast.info('Simpan foto mentah + RGB/Lab ke IndexedDB aktif pada Tahap 4.')
-          }}
+          disabled={!scan || menyimpan}
+          onClick={() => void simpan()}
         >
           <Save className="size-4" aria-hidden="true" />
-          Simpan data penelitian
+          {menyimpan ? 'Menyimpan…' : 'Simpan data penelitian'}
         </SecondaryButton>
-        <SecondaryButton
-          className="gap-2"
-          onClick={() => {
-            toast.info('Ekspor CSV aktif pada Tahap 4.')
-          }}
-        >
-          <FileDown className="size-4" aria-hidden="true" />
-          Ekspor CSV
+        <SecondaryButton className="gap-2" onClick={() => void eksporCsv()}>
+          <FileSpreadsheet className="size-4" aria-hidden="true" />
+          Ekspor CSV penelitian
         </SecondaryButton>
       </div>
 
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        CSV memuat satu baris per pad: RGB, Lab, hasil terbaca, acuan, waktu baca, dan catatan.
+      </p>
+
       {strip?.dummy && (
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-3 text-center text-xs text-muted-foreground">
           Peta warna dummy, belum divalidasi.
         </p>
       )}

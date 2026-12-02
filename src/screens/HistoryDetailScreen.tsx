@@ -1,22 +1,42 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
-import { FileDown } from 'lucide-react'
-import { useSession } from 'state/useSession.ts'
-import { Banner, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
+import { FileSpreadsheet, FileText } from 'lucide-react'
+import { Banner, Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
+import { ambilScan } from '../data/db.ts'
+import { csvRiwayat } from '../utils/csv.ts'
+import { buatPdfHasil } from '../utils/pdf.ts'
+import { namaBerkas, unduhBlob } from '../utils/unduh.ts'
 
-/** Detail satu hasil pemeriksaan. */
+/** Detail satu hasil pemeriksaan, dimuat dari IndexedDB berdasarkan id. */
 export default function HistoryDetailScreen() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const { result } = useSession()
 
-  if (!result || result.id !== id) {
+  const hasil = useLiveQuery(async () => {
+    if (!id) return null
+    return (await ambilScan(id)) ?? null
+  }, [id])
+
+  if (hasil === undefined) {
+    return (
+      <div>
+        <ScreenHeader title="Detail hasil" backTo="/riwayat" />
+        <Card>
+          <p className="text-sm text-muted-foreground">Memuat hasil…</p>
+        </Card>
+      </div>
+    )
+  }
+
+  if (hasil === null) {
     return (
       <div>
         <ScreenHeader title="Detail hasil" backTo="/riwayat" />
         <Banner variant="warn" title="Hasil tidak ditemukan">
-          Hasil ini tidak ada di sesi ini. Penyimpanan penuh ke IndexedDB aktif pada Tahap 4.
+          Hasil ini mungkin sudah dihapus atau tersimpan di perangkat lain. Riwayat hanya
+          tersimpan lokal di browser ini.
         </Banner>
         <SecondaryButton className="mt-4" onClick={() => navigate('/riwayat')}>
           Kembali ke riwayat
@@ -25,15 +45,31 @@ export default function HistoryDetailScreen() {
     )
   }
 
+  const eksporPdf = () => {
+    unduhBlob(
+      buatPdfHasil(hasil),
+      namaBerkas(`stripscan-${hasil.nomorSampel}`, 'pdf', hasil.dibuatPada),
+    )
+    toast.success('PDF hasil diunduh.')
+  }
+
+  const eksporCsv = () => {
+    unduhBlob(
+      new Blob([csvRiwayat([hasil])], { type: 'text/csv;charset=utf-8' }),
+      namaBerkas(`stripscan-${hasil.nomorSampel}`, 'csv', hasil.dibuatPada),
+    )
+    toast.success('CSV hasil diunduh.')
+  }
+
   return (
     <div>
       <ScreenHeader
-        title={`Sampel ${result.nomorSampel}`}
-        subtitle={formatWaktu(result.dibuatPada)}
+        title={`Sampel ${hasil.nomorSampel}`}
+        subtitle={formatWaktu(hasil.dibuatPada)}
         backTo="/riwayat"
       />
 
-      {result.dummy && (
+      {hasil.dummy && (
         <div className="mb-3">
           <Banner variant="warn" title="Peta warna dummy, belum divalidasi">
             Nilai berasal dari peta warna placeholder.
@@ -45,12 +81,12 @@ export default function HistoryDetailScreen() {
       <div className="overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-700">
         <div className="flex items-start justify-between border-b border-slate-700 px-4 py-3">
           <p className="font-mono text-xl font-bold tracking-widest text-white tabular">
-            {result.nomorSampel}
+            {hasil.nomorSampel}
           </p>
-          <p className="font-mono text-sm text-white">{result.merek}</p>
+          <p className="font-mono text-sm text-white">{hasil.merek}</p>
         </div>
         <ul className="divide-y divide-slate-800">
-          {result.rows.map((row) => (
+          {hasil.rows.map((row) => (
             <li key={row.padId} className="flex items-center justify-between gap-3 px-4 py-2">
               <span className="flex items-center gap-2 font-mono text-sm text-slate-300">
                 <span
@@ -82,15 +118,22 @@ export default function HistoryDetailScreen() {
         </div>
       </div>
 
-      <SecondaryButton
-        className="mt-4 gap-2"
-        onClick={() => {
-          toast.info('Ekspor PDF dan CSV diaktifkan pada Tahap 4.')
-        }}
-      >
-        <FileDown className="size-4" aria-hidden="true" />
-        Ekspor PDF / CSV
-      </SecondaryButton>
+      {hasil.fotoMentah && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Foto mentah mode penelitian tersimpan bersama hasil ini.
+        </p>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <SecondaryButton className="gap-2 px-3" onClick={eksporCsv}>
+          <FileSpreadsheet className="size-4" aria-hidden="true" />
+          Ekspor CSV
+        </SecondaryButton>
+        <SecondaryButton className="gap-2 px-3" onClick={eksporPdf}>
+          <FileText className="size-4" aria-hidden="true" />
+          Ekspor PDF
+        </SecondaryButton>
+      </div>
     </div>
   )
 }
