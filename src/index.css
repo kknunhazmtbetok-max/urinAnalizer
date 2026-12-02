@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/*
+ * Tema StripScan.
+ * Teal = warna utama (aksi/eksplorasi). Amber = peringatan (kualitas, kedaluwarsa).
+ * Terang/gelap mengikuti preferensi sistem secara otomatis.
+ */
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+
+  --color-warn-50: #fffbeb;
+  --color-warn-100: #fef3c7;
+  --color-warn-200: #fde68a;
+  --color-warn-300: #fcd34d;
+  --color-warn-400: #fbbf24;
+  --color-warn-500: #f59e0b;
+  --color-warn-600: #d97706;
+  --color-warn-700: #b45309;
+  --color-warn-800: #92400e;
+  --color-warn-900: #78350f;
+
+  --font-mono: 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-slate-100);
+  color: var(--color-slate-900);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: var(--color-slate-950);
+    color: var(--color-slate-100);
+  }
+}
+
+/* Target sentuh minimal 48px di seluruh kontrol interaktif. */
+button,
+a[role='button'],
+input,
+select,
+textarea {
+  min-height: 48px;
+}
+
+/* Angka pada panel hasil harus selalu monospace & rata kolom. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar tipis untuk daftar riwayat. */
+.scroll-thin {
+  scrollbar-width: thin;
+}

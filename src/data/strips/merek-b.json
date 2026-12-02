@@ -1,0 +1,494 @@
+{
+  "merek": "Merek B (dummy)",
+  "versi": "dummy-v1",
+  "jumlahPad": 8,
+  "dummy": true,
+  "kedaluwarsaDefault": "2027-09-30",
+  "catatan": "DATA DUMMY. Berbeda jumlah pad dan urutan dari Merek A untuk membuktikan konfigurasi per merek dipakai, bukan di-hardcode.",
+  "pad": [
+    {
+      "id": "BLD",
+      "parameter": "Blood",
+      "satuan": "ERY/µL",
+      "waktuBacaDetik": 60,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            90.7,
+            -0.7,
+            9.6
+          ],
+          "rgb": [
+            235,
+            228,
+            210
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            70.7,
+            19,
+            13.2
+          ],
+          "rgb": [
+            215,
+            160,
+            150
+          ],
+          "nilai": 10
+        },
+        {
+          "label": "2+",
+          "lab": [
+            54.6,
+            34.7,
+            21.7
+          ],
+          "rgb": [
+            195,
+            105,
+            95
+          ],
+          "nilai": 25
+        },
+        {
+          "label": "3+",
+          "lab": [
+            40.4,
+            43,
+            26.2
+          ],
+          "rgb": [
+            165,
+            60,
+            55
+          ],
+          "nilai": 50
+        }
+      ]
+    },
+    {
+      "id": "GLU",
+      "parameter": "Glukosa",
+      "satuan": "mg/dL",
+      "waktuBacaDetik": 30,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            91.7,
+            -2.7,
+            11.1
+          ],
+          "rgb": [
+            235,
+            232,
+            210
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            74.2,
+            7.4,
+            60.8
+          ],
+          "rgb": [
+            225,
+            175,
+            65
+          ],
+          "nilai": 250
+        },
+        {
+          "label": "2+",
+          "lab": [
+            63.2,
+            16.4,
+            60.9
+          ],
+          "rgb": [
+            205,
+            140,
+            35
+          ],
+          "nilai": 500
+        },
+        {
+          "label": "3+",
+          "lab": [
+            51.7,
+            24.4,
+            53.2
+          ],
+          "rgb": [
+            180,
+            105,
+            25
+          ],
+          "nilai": 1000
+        }
+      ]
+    },
+    {
+      "id": "KET",
+      "parameter": "Ketone",
+      "satuan": "mg/dL",
+      "waktuBacaDetik": 10,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            93.4,
+            -1,
+            9.4
+          ],
+          "rgb": [
+            242,
+            236,
+            218
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            78.7,
+            3.5,
+            52.5
+          ],
+          "rgb": [
+            230,
+            190,
+            95
+          ],
+          "nilai": 10
+        },
+        {
+          "label": "2+",
+          "lab": [
+            69.4,
+            10.7,
+            59.6
+          ],
+          "rgb": [
+            215,
+            160,
+            55
+          ],
+          "nilai": 25
+        }
+      ]
+    },
+    {
+      "id": "PRO",
+      "parameter": "Protein",
+      "satuan": "mg/dL",
+      "waktuBacaDetik": 30,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            93.3,
+            -1.4,
+            8.2
+          ],
+          "rgb": [
+            240,
+            236,
+            220
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            76.9,
+            -4,
+            34.7
+          ],
+          "rgb": [
+            205,
+            190,
+            125
+          ],
+          "nilai": 30
+        },
+        {
+          "label": "2+",
+          "lab": [
+            66.2,
+            -2,
+            38.9
+          ],
+          "rgb": [
+            180,
+            160,
+            90
+          ],
+          "nilai": 100
+        },
+        {
+          "label": "3+",
+          "lab": [
+            54.3,
+            -0.2,
+            39.4
+          ],
+          "rgb": [
+            150,
+            128,
+            60
+          ],
+          "nilai": 300
+        }
+      ]
+    },
+    {
+      "id": "PH",
+      "parameter": "pH",
+      "satuan": "pH",
+      "waktuBacaDetik": 30,
+      "tingkat": [
+        {
+          "label": "5.0",
+          "lab": [
+            61.5,
+            36.4,
+            49.8
+          ],
+          "rgb": [
+            225,
+            120,
+            60
+          ],
+          "nilai": 5
+        },
+        {
+          "label": "6.0",
+          "lab": [
+            79.4,
+            -2.2,
+            59.9
+          ],
+          "rgb": [
+            225,
+            195,
+            80
+          ],
+          "nilai": 6
+        },
+        {
+          "label": "7.0",
+          "lab": [
+            68.1,
+            -43.9,
+            32.5
+          ],
+          "rgb": [
+            95,
+            185,
+            105
+          ],
+          "nilai": 7
+        },
+        {
+          "label": "8.0",
+          "lab": [
+            48.9,
+            9.3,
+            -43.6
+          ],
+          "rgb": [
+            75,
+            115,
+            190
+          ],
+          "nilai": 8
+        }
+      ]
+    },
+    {
+      "id": "NIT",
+      "parameter": "Nitrit",
+      "satuan": "-",
+      "waktuBacaDetik": 10,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            93.3,
+            -1.7,
+            9.2
+          ],
+          "rgb": [
+            240,
+            236,
+            218
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            83.4,
+            0.7,
+            41.1
+          ],
+          "rgb": [
+            235,
+            205,
+            130
+          ],
+          "nilai": 1
+        },
+        {
+          "label": "2+",
+          "lab": [
+            74.2,
+            7.4,
+            60.8
+          ],
+          "rgb": [
+            225,
+            175,
+            65
+          ],
+          "nilai": 2
+        }
+      ]
+    },
+    {
+      "id": "LEU",
+      "parameter": "Leukosit",
+      "satuan": "LEU/µL",
+      "waktuBacaDetik": 60,
+      "tingkat": [
+        {
+          "label": "Negatif",
+          "lab": [
+            92.5,
+            -1.9,
+            9.7
+          ],
+          "rgb": [
+            238,
+            234,
+            215
+          ],
+          "nilai": 0
+        },
+        {
+          "label": "1+",
+          "lab": [
+            81.3,
+            -1.4,
+            48.2
+          ],
+          "rgb": [
+            228,
+            200,
+            110
+          ],
+          "nilai": 25
+        },
+        {
+          "label": "2+",
+          "lab": [
+            72.2,
+            3.7,
+            56.1
+          ],
+          "rgb": [
+            212,
+            172,
+            70
+          ],
+          "nilai": 50
+        },
+        {
+          "label": "3+",
+          "lab": [
+            61.6,
+            10.2,
+            55.1
+          ],
+          "rgb": [
+            190,
+            140,
+            45
+          ],
+          "nilai": 100
+        }
+      ]
+    },
+    {
+      "id": "SG",
+      "parameter": "Specific Gravity",
+      "satuan": "-",
+      "waktuBacaDetik": 10,
+      "tingkat": [
+        {
+          "label": "1.000",
+          "lab": [
+            89.2,
+            -4.3,
+            25.8
+          ],
+          "rgb": [
+            235,
+            225,
+            175
+          ],
+          "nilai": 1
+        },
+        {
+          "label": "1.010",
+          "lab": [
+            71.3,
+            -2.5,
+            13.5
+          ],
+          "rgb": [
+            180,
+            175,
+            150
+          ],
+          "nilai": 1.01
+        },
+        {
+          "label": "1.020",
+          "lab": [
+            46.7,
+            2.6,
+            -11.7
+          ],
+          "rgb": [
+            105,
+            110,
+            130
+          ],
+          "nilai": 1.02
+        },
+        {
+          "label": "1.030",
+          "lab": [
+            33.8,
+            13.9,
+            -34.9
+          ],
+          "rgb": [
+            65,
+            75,
+            135
+          ],
+          "nilai": 1.03
+        }
+      ]
+    }
+  ]
+}
