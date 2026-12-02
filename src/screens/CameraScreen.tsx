@@ -17,7 +17,9 @@ import {
   AMBANG_DEFAULT,
 } from '../camera/qualityIndicators.ts'
 import type { StatusIndikatorKamera } from '../camera/qualityIndicators.ts'
-import { buatHasilDummy, formatNomorSampel } from '../data/dummyResult.ts'
+import { formatNomorSampel } from '../data/dummyResult.ts'
+import { rgbaKeRgb } from '../vision/pixels.ts'
+import type { BalasanVision, PermintaanVision } from '../workers/protocol.ts'
 
 /**
  * Layar Kamera (Tahap 2).
@@ -38,6 +40,7 @@ export default function CameraScreen() {
 
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const workerRef = useRef<Worker | null>(null)
   const [ukuran, setUkuran] = useState({ lebar: 0, tinggi: 0 })
   const [indikator, setIndikator] = useState<StatusIndikatorKamera>(() =>
     gabungIndikator(
@@ -95,7 +98,9 @@ export default function CameraScreen() {
       const ctx = canvas.getContext('2d', { willReadFrequently: true })
       if (!ctx) return
       ctx.drawImage(video, 0, 0, lebarAnalisis, tinggiAnalisis)
-      const data = ctx.getImageData(0, 0, lebarAnalisis, tinggiAnalisis).data
+      const dataRgba = ctx.getImageData(0, 0, lebarAnalisis, tinggiAnalisis).data
+      // Modul analisis memakai RGB (3 komponen/piksel), bukan RGBA.
+      const data = rgbaKeRgb(dataRgba)
 
       const panduan = hitungPanduan(video.videoWidth, video.videoHeight, {
         jumlahPad,
@@ -137,38 +142,121 @@ export default function CameraScreen() {
     }
   }, [kamera.status, kamera.videoRef, jumlahPad])
 
+  // Pastikan worker tidak tertinggal saat layar ditinggalkan.
+  useEffect(() => {
+    return () => {
+      workerRef.current?.terminate()
+      workerRef.current = null
+    }
+  }, [])
+
   const shutterBisa = shutterAktif(indikator) && !sibuk && kamera.status === 'aktif'
 
   const tangkap = useCallback(async () => {
     const video = kamera.videoRef.current
-    if (!video || !strip) return
+    if (!video || !strip || sibuk) return
+
     setSibuk(true)
     setPesanBurst('Mengambil frame...')
+
+    let worker: Worker | null = null
+    let batas: number | null = null
+    let selesaiSudah = false
+
+    const selesai = (balasan: BalasanVision) => {
+      if (selesaiSudah) return
+      selesaiSudah = true
+      if (batas !== null) window.clearTimeout(batas)
+      worker?.terminate()
+      if (workerRef.current === worker) workerRef.current = null
+      setSibuk(false)
+
+      if (balasan.tipe === 'galat') {
+        setPesanBurst(`Gagal memproses gambar: ${balasan.pesan}`)
+        return
+      }
+
+      const hasil = balasan.hasil
+      if (!hasil.ok || !hasil.hasil) {
+        setPesanBurst(hasil.pesan ?? 'Foto belum bisa dibaca. Ambil ulang.')
+        return
+      }
+
+      setResult({
+        ...hasil.hasil,
+        id: `scan-${Date.now()}`,
+        dibuatPada: Date.now(),
+      })
+      navigate('/hasil')
+    }
+
     try {
-      const frames = await ambilBurstFrame(video, { jumlah: jumlahFrame })
+      // Batasi lebar frame agar transfer ke worker ringan; geometri tetap proporsional.
+      const lebarTarget = Math.min(1280, video.videoWidth)
+      const tinggiTarget = Math.max(
+        1,
+        Math.round((lebarTarget * video.videoHeight) / Math.max(1, video.videoWidth)),
+      )
+
+      const frames = await ambilBurstFrame(video, {
+        jumlah: jumlahFrame,
+        lebar: lebarTarget,
+        tinggi: tinggiTarget,
+      })
       if (frames.length === 0) {
         setPesanBurst('Gagal mengambil frame. Coba lagi.')
+        setSibuk(false)
         return
       }
       setPesanBurst(`${frames.length} frame diambil, sedang dianalisis...`)
 
-      // Tahap 3: kirim frame ke worker untuk pipeline pembacaan.
-      // Saat ini: rata-rata frame + hasil dummy.
       const nomor = naikkanNomorSampel()
-      const hasil = buatHasilDummy(strip, nomor * 7919)
-      setResult({
-        ...hasil,
-        id: `scan-${Date.now()}`,
+      const id = `scan-${Date.now()}`
+      const permintaan: PermintaanVision = {
+        tipe: 'baca',
+        id,
+        frames: frames.map((f) => ({ data: f.data, lebar: f.width, tinggi: f.height })),
+        strip,
         nomorSampel: formatNomorSampel(nomor),
-        dibuatPada: Date.now(),
+      }
+
+      worker = new Worker(new URL('../workers/vision.worker.ts', import.meta.url), {
+        type: 'module',
       })
-      navigate('/hasil')
-    } catch {
-      setPesanBurst('Terjadi kesalahan saat pengambilan frame.')
-    } finally {
+      workerRef.current = worker
+      worker.onmessage = (event: MessageEvent<BalasanVision>) => selesai(event.data)
+      worker.onerror = () => {
+        selesai({ tipe: 'galat', id, pesan: 'Worker vision berhenti.' })
+      }
+
+      batas = window.setTimeout(() => {
+        selesai({ tipe: 'galat', id, pesan: 'Pemrosesan terlalu lama. Coba lagi.' })
+      }, 20000)
+
+      worker.postMessage(
+        permintaan,
+        permintaan.frames.map((f) => f.data.buffer) as ArrayBuffer[],
+      )
+    } catch (err) {
+      if (batas !== null) window.clearTimeout(batas)
+      worker?.terminate()
+      if (workerRef.current === worker) workerRef.current = null
       setSibuk(false)
+      setPesanBurst(
+        err instanceof Error
+          ? `Gagal mengambil foto: ${err.message}`
+          : 'Terjadi kesalahan saat pengambilan frame.',
+      )
     }
-  }, [kamera.videoRef, strip, jumlahFrame, naikkanNomorSampel, setResult, navigate])
+  }, [
+    kamera.videoRef,
+    strip,
+    jumlahFrame,
+    naikkanNomorSampel,
+    setResult,
+    navigate,
+    sibuk,
+  ])
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-950 text-slate-100">
@@ -353,7 +441,7 @@ function deviasiStrip(
   for (let x = xMulai; x < xAkhir; x++) {
     let n = 0
     for (let y = 0; y < tinggi; y++) {
-      const i = (y * lebar + x) * 4
+      const i = (y * lebar + x) * 3
       const l = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
       if (l < ambangPutih) n++
     }
@@ -395,7 +483,7 @@ function patchPutihArea(
   let n = 0
   for (let yy = y; yy < y + h; yy++) {
     for (let xx = x; xx < x + w; xx++) {
-      const i = (yy * lebar + xx) * 4
+      const i = (yy * lebar + xx) * 3
       r += data[i]
       g += data[i + 1]
       b += data[i + 2]

@@ -11,7 +11,7 @@ balance, konversi CIELAB, dan jarak Delta E (CIEDE2000).
 |-------|-----|--------|
 | 1 | Tampilan dan alur (data dummy) | ✅ Selesai |
 | 2 | Kamera dan garis panduan | ✅ Selesai |
-| 3 | Pipeline pembacaan di Web Worker | ⏳ |
+| 3 | Pipeline pembacaan di Web Worker | ✅ Selesai |
 | 4 | Riwayat, mode penelitian, PWA, deploy | ⏳ |
 
 ## Menjalankan
@@ -108,6 +108,40 @@ Chrome DevTools → device emulator. Semua tombol/field punya
 > dengan `advanced` dan hanya dikirim untuk fitur yang dilaporkan
 > `getCapabilities()`. Kegagalan tidak menghentikan alur.
 
+## Cara memeriksa Tahap 3
+
+Pipeline berjalan di Web Worker (`src/workers/vision.worker.ts`), tanpa ML:
+
+1. **Rata-rata frame** burst 5–10 (mengurangi noise dan auto-exposure).
+2. **Gerbang kualitas** (`src/vision/quality.ts`):
+   - blur = varian Laplacian area strip,
+   - glare = persen piksel > 250 pada area pad,
+   - kartu = selisih L* patch putih terhadap target.
+   Gagal → kembali ke kamera dengan pesan spesifik (mis. "Foto buram…").
+3. **White balance** dari patch kartu referensi (`whitebalance.ts`), lalu
+   **CCM kuadrat terkecil** bila pasangan acuan ≥ 3 (`ccm.ts`).
+4. **Deteksi pad** dari garis panduan + projection profile (`padDetect.ts`):
+   celah putih antar pad = puncak, titik tengah pad = pusat daerah gelap.
+5. **Warna pad** = median piksel di 50% area tengah (`readPads.ts`).
+6. **sRGB → CIELAB D65 → CIEDE2000** (`color.ts`). Tingkat = acuan terdekat,
+   keyakinan = `1 - d1/d2`.
+
+Cara mencoba:
+
+1. `npm run dev`, buka layar Kamera, arahkan ke strip + kartu referensi.
+2. Pastikan keempat indikator hijau, atur **Frame burst** 5–10, tekan shutter.
+3. Hasil pembacaan muncul di layar Hasil. Bila kualitas gagal, pesan penyebab
+   tampil di bawah tombol shutter dan tidak berpindah layar.
+4. `npm test` — 171 test, termasuk:
+   - 34 pasangan uji **CIEDE2000 Sharma** (`color.test.ts`),
+   - konversi Lab D65 (putih/merah/hijau/biru + bolak-balik),
+   - white balance, CCM, projection profile, gerbang kualitas,
+   - pembacaan pad dan pipeline end-to-end dengan frame sintetis.
+
+> Catatan: peta warna strip masih **dummy** (`dummy: true`), jadi hasil belum
+> bermakna klinis. Pipeline-nya sudah nyata; yang perlu diisi adalah nilai Lab
+> acuan dari kemasan/kalibrasi.
+
 ## Data acuan strip
 
 Konfigurasi per merek ada di `src/data/strips/*.json`:
@@ -158,9 +192,10 @@ src/
               Result, History, HistoryDetail, Settings, Research
   camera/     useCamera, constraints, capabilities, overlayGeometry,
               qualityIndicators, capture, frameAnalysis
-  vision/     (Tahap 3) quality, whitebalance, ccm, color, padDetect, readPads
+  vision/     color, whitebalance, ccm, quality, padDetect, readPads,
+              pipeline, pixels
   data/       strips/*.json, db.ts
-  workers/    (Tahap 3) vision.worker.ts
+  workers/    vision.worker.ts, protocol.ts
   state/      session.tsx, useSession.ts, checklist.ts
   utils/      tanggal.ts
 ```
