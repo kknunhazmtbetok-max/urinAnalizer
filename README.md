@@ -1,0 +1,158 @@
+# StripScan
+
+PWA pembaca strip urin berbasis computer vision. **Alat skrining, bukan diagnosis.**
+
+Pembacaan memakai computer vision klasik (bukan machine learning): koreksi white
+balance, konversi CIELAB, dan jarak Delta E (CIEDE2000).
+
+## Status
+
+| Tahap | Isi | Status |
+|-------|-----|--------|
+| 1 | Tampilan dan alur (data dummy) | ✅ Selesai |
+| 2 | Kamera dan garis panduan | ⏳ Menunggu persetujuan |
+| 3 | Pipeline pembacaan di Web Worker | ⏳ |
+| 4 | Riwayat, mode penelitian, PWA, deploy | ⏳ |
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Perintah lain:
+
+```bash
+npm run lint       # ESLint
+npm test           # Vitest (unit test)
+npm run build      # typecheck + build produksi ke dist/
+npm run check      # lint + test + build sekaligus
+```
+
+## Cara memeriksa Tahap 1
+
+1. Jalankan `npm run dev`, lalu buka `http://localhost:5173` di browser.
+   - Di Chrome/Edge DevTools, set emulator perangkat ke **mobile 390×844** agar
+     tampilan mobile-first kelihatan benar.
+2. **Onboarding** (muncul sekali):
+   - Bahasa Indonesia, ada peringatan "bukan diagnosis".
+   - Ada daftar persiapan jig + kartu referensi.
+   - Tombol "Izinkan akses kamera" dan "Mulai memeriksa".
+   - Menekan "Mulai memeriksa" menyimpan flag selesai; tidak muncul lagi.
+     Bisa diulang lewat **Pengaturan → Tampilkan onboarding lagi**.
+3. **Beranda**:
+   - Banner amber "Peta warna dummy, belum divalidasi" terlihat.
+   - Daftar merek strip dengan jumlah pad masing-masing.
+4. **Pilih strip**:
+   - Merek A (11 pad) dan Merek B (8 pad) — jumlah dan urutan pad berbeda
+     sesuai berkas JSON, bukan hardcode.
+   - Chips urutan pad (COLOUR, BLD, BIL, …) berbeda tiap merek.
+   - Pilih tanggal kedaluwarsa lewat masa lalu → banner "Strip sudah kedaluwarsa".
+5. **Persiapan**:
+   - 6 item checklist. Tombol lanjut tetap nonaktif sampai semua dicentang.
+6. **Timer**:
+   - Lingkaran progres per pad; durasi mengikuti `waktuBacaDetik` tiap pad
+     dari konfigurasi (bukan angka tetap).
+   - Pad aktif ditandai; bisa dijeda/dilanjutkan, atau dilewati.
+7. **Kamera** (Tahap 1):
+   - Placeholder; tombol tangkap menghasilkan hasil dummy lalu ke layar Hasil.
+8. **Hasil**:
+   - Panel gelap, font monospace putih.
+   - Nomor sampel `000001` di kiri atas, merek strip di kanan atas.
+   - Baris: COLOUR, BLD, BIL, URO, KET, GLU, PRO, PH, NIT, LEU, SG dengan
+     satuan ERY/µL, mg/dL, LEU/µL.
+   - Titik kecil di kanan tiap baris = keyakinan (hijau ≥ 75 %, amber < 75 %).
+   - Teks "* Hasil skrining, bukan diagnosis".
+   - Tombol Foto ulang, Simpan hasil, Bagikan PDF.
+9. **Riwayat / Detail**: hasil sesi berjalan tampil sebagai kartu → detail.
+10. **Pengaturan**: saklar mode penelitian, daftar konfigurasi strip, info versi.
+    Mengaktifkan mode penelitian memunculkan link ke layar **Penelitian**
+    (tabel nilai RGB/Lab per pad + kolom input manual acuan & waktu baca).
+
+### Memeriksa tema gelap
+
+Chrome DevTools → menu ⋮ → **More tools → Rendering → Emulate CSS
+`prefers-color-scheme: dark`**. Tema mengikuti sistem otomatis.
+
+### Memeriksa target sentuh 48 px
+
+Chrome DevTools → device emulator. Semua tombol/field punya
+`min-height: 48px`.
+
+## Data acuan strip
+
+Konfigurasi per merek ada di `src/data/strips/*.json`:
+
+```jsonc
+{
+  "merek": "Merek A (dummy)",
+  "versi": "dummy-v1",
+  "jumlahPad": 11,
+  "dummy": true,
+  "pad": [
+    {
+      "id": "BLD",
+      "parameter": "Blood",
+      "satuan": "ERY/µL",
+      "waktuBacaDetik": 60,
+      "tingkat": [
+        { "label": "Negatif", "lab": [93.6, -5.1, 24.1] }
+      ]
+    }
+  ]
+}
+```
+
+> **Penting:** nilai `lab` saat ini **DUMMY** — placeholder untuk pengembangan
+> UI dan uji pipeline, bukan nilai acuan klinis. Selama `dummy: true` aplikasi
+> menampilkan banner "Peta warna dummy, belum divalidasi".
+
+Nilai `lab` berasal dari warna `rgb` placeholder, dihitung oleh:
+
+```bash
+node scripts/gen-dummy-lab.mjs
+```
+
+Untuk mengisi data **asli**: baca warna acuan dari kemasan strip dan alat
+acuan, lalu tuliskan `lab` (CIE Lab D65) langsung pada setiap `tingkat`. Set
+`dummy: false` setelah data tervalidasi — banner peringatan lalu otomatis
+hilang.
+
+Menambah merek baru: salin berkas JSON, sesuaikan `jumlahPad` dan `pad`, lalu
+daftarkan di `src/data/strips.ts` (array `REGISTRY`).
+
+## Struktur
+
+```
+src/
+  screens/    Onboarding, Home, PickStrip, Prepare, Timer, Camera,
+              Result, History, HistoryDetail, Settings, Research
+  camera/     (Tahap 2) hook useCamera, constraints, deteksi capabilities
+  vision/     (Tahap 3) quality, whitebalance, ccm, color, padDetect, readPads
+  data/       strips/*.json, db.ts
+  workers/    (Tahap 3) vision.worker.ts
+  state/      session.tsx, useSession.ts, checklist.ts
+  utils/      tanggal.ts
+```
+
+## Deploy ke Vercel
+
+`vercel.json` sudah berisi rewrite SPA ke `index.html`.
+
+```bash
+npm i -g vercel
+vercel          # preview
+vercel --prod   # produksi
+```
+
+Atau hubungkan repo di dashboard Vercel: framework **Vite**, build command
+`npm run build`, output directory `dist`.
+
+HTTPS otomatis dari Vercel — wajib agar `getUserMedia` bisa diakses (Tahap 2).
+
+## Peringatan
+
+StripScan adalah **alat skrining untuk penelitian**. Hasilnya bukan diagnosis
+dan tidak menggantikan pemeriksaan laboratorium maupun tenaga kesehatan
+berkualifikasi.
