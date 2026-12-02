@@ -143,7 +143,7 @@ Cara mencoba:
 2. Pastikan keempat indikator hijau, atur **Frame burst** 5–10, tekan shutter.
 3. Hasil pembacaan muncul di layar Hasil. Bila kualitas gagal, pesan penyebab
    tampil di bawah tombol shutter dan tidak berpindah layar.
-4. `npm test` — 208 test, termasuk:
+4. `npm test` — 209 test, termasuk:
    - 34 pasangan uji **CIEDE2000 Sharma** (`color.test.ts`),
    - konversi Lab D65 (putih/merah/hijau/biru + bolak-balik),
    - white balance, CCM, projection profile, gerbang kualitas,
@@ -204,6 +204,27 @@ Ikon PWA dibuat ulang tanpa dependensi dengan `node scripts/buat-ikon.mjs`.
 
 > Service worker tidak aktif di `npm run dev` (agar hot reload tidak
 > terganggu). Selalu uji offline lewat `npm run build && npm run preview`.
+
+### Jika Riwayat/Pengaturan tampak tidak berfungsi
+
+Biasanya browser masih menyajikan build lama dari service worker. Setelah
+pembaruan Tahap 4, lakukan salah satu:
+
+1. **Dari aplikasi:** buka **Pengaturan → Penyimpanan lokal → Bersihkan cache &
+   muat ulang**. Tombol ini melepas service worker dan menghapus Cache API,
+   tetapi **tidak** menghapus riwayat/IndexedDB.
+2. **Dari Chrome DevTools:** **Application → Service Workers → Unregister**,
+   lalu **Application → Storage → Clear site data**, kemudian muat ulang.
+3. **Di HP/PWA:** tutup aplikasi, buka di browser, lakukan langkah 2, atau
+   hapus lalu pasang ulang PWA.
+
+Kartu **Penyimpanan lokal** di Pengaturan juga menampilkan jumlah hasil dan
+rekaman penelitian. Bila tertulis **Tidak tersedia**, browser memblokir
+IndexedDB (mode privat/izin situs); riwayat tidak akan bertahan. Tombol
+**Hapus semua data** menghapus riwayat + data penelitian secara permanen.
+
+Di `npm run dev`, service worker lama otomatis dilepas saat aplikasi dimuat
+agar tidak ada lagi versi usang.
 
 ## UI: shadcn/ui dan tema
 

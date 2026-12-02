@@ -27,6 +27,12 @@ describe('escape CSV', () => {
     expect(escapeCsv('=1+1')).toBe("'=1+1")
     expect(escapeCsv('+cmd')).toBe("'+cmd")
     expect(escapeCsv('@SUM(A1)')).toBe("'@SUM(A1)")
+    expect(escapeCsv('-2+3')).toBe("'-2+3")
+  })
+
+  it('tidak mengubah satuan tanda hubung tunggal', () => {
+    expect(escapeCsv('-')).toBe('-')
+    expect(escapeCsv('- tidak ada')).toBe('- tidak ada')
   })
 
   it('tidak mengubah angka negatif', () => {

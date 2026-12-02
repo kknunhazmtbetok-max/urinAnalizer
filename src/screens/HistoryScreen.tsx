@@ -1,33 +1,71 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
-import { ChevronRight, FileSpreadsheet, FileText, History as HistoryIcon } from 'lucide-react'
+import {
+  ChevronRight,
+  FileSpreadsheet,
+  FileText,
+  History as HistoryIcon,
+  TriangleAlert,
+} from 'lucide-react'
+import { useSession } from 'state/useSession.ts'
 import { Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { formatWaktu } from '../utils/tanggal.ts'
 import { daftarScan } from '../data/db.ts'
+import type { ScanRecord } from '../data/db.ts'
 import { csvRiwayat } from '../utils/csv.ts'
 import { buatPdfRiwayat } from '../utils/pdf.ts'
 import { namaBerkas, unduhBlob } from '../utils/unduh.ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
+type StatusRiwayat =
+  | { status: 'ok'; data: ScanRecord[] }
+  | { status: 'galat'; pesan: string }
+
 /**
  * Riwayat pemeriksaan.
  *
  * Daftar penuh dibaca dari IndexedDB (Dexie) sehingga tetap ada setelah
- * aplikasi ditutup. Ekspor CSV dan PDF memakai seluruh isi riwayat.
+ * aplikasi ditutup. Hasil sesi berjalan tetap ditampilkan sebagai cadangan
+ * bila penulisan IndexedDB gagal.
  */
 export default function HistoryScreen() {
-  const scans = useLiveQuery(() => daftarScan(), [])
+  const { result } = useSession()
+  const status = useLiveQuery(async (): Promise<StatusRiwayat> => {
+    try {
+      return { status: 'ok', data: await daftarScan() }
+    } catch (err) {
+      return {
+        status: 'galat',
+        pesan: err instanceof Error ? err.message : 'IndexedDB tidak dapat dibuka.',
+      }
+    }
+  }, [])
   const [mengekspor, setMengekspor] = useState(false)
 
+  // Gabungkan hasil sesi berjalan (bila ada) supaya tetap terlihat walau
+  // penyimpanan lokal gagal. Dedupe berdasarkan id.
+  const scans = useMemo<ScanRecord[] | undefined>(() => {
+    if (status?.status !== 'ok') return undefined
+    if (!result) return status.data
+    return status.data.some((s) => s.id === result.id)
+      ? status.data
+      : [result, ...status.data]
+  }, [status, result])
+
   const adaRiwayat = (scans?.length ?? 0) > 0
+
+  const ambilData = async (): Promise<ScanRecord[]> => {
+    if (scans) return scans
+    return daftarScan()
+  }
 
   const eksporCsv = async () => {
     setMengekspor(true)
     try {
-      const data = scans ?? (await daftarScan())
+      const data = await ambilData()
       if (data.length === 0) {
         toast.info('Belum ada riwayat untuk diekspor.')
         return
@@ -38,7 +76,7 @@ export default function HistoryScreen() {
       )
       toast.success(`${data.length} pemeriksaan diekspor ke CSV.`)
     } catch {
-      toast.error('Gagal mengekspor CSV.')
+      toast.error('Gagal mengekspor CSV. Periksa izin penyimpanan browser.')
     } finally {
       setMengekspor(false)
     }
@@ -47,7 +85,7 @@ export default function HistoryScreen() {
   const eksporPdf = async () => {
     setMengekspor(true)
     try {
-      const data = scans ?? (await daftarScan())
+      const data = await ambilData()
       if (data.length === 0) {
         toast.info('Belum ada riwayat untuk diekspor.')
         return
@@ -55,7 +93,7 @@ export default function HistoryScreen() {
       unduhBlob(buatPdfRiwayat(data), namaBerkas('stripscan-riwayat', 'pdf'))
       toast.success('Ringkasan riwayat diunduh sebagai PDF.')
     } catch {
-      toast.error('Gagal mengekspor PDF.')
+      toast.error('Gagal mengekspor PDF. Periksa izin penyimpanan browser.')
     } finally {
       setMengekspor(false)
     }
@@ -65,11 +103,33 @@ export default function HistoryScreen() {
     <div>
       <ScreenHeader title="Riwayat" subtitle="Tersimpan lokal di perangkat ini" />
 
-      {scans === undefined ? (
+      {status?.status === 'galat' ? (
+        <Card>
+          <div className="flex items-center gap-2">
+            <TriangleAlert className="size-4 text-warning" aria-hidden="true" />
+            <p className="text-sm font-semibold">Penyimpanan lokal tidak dapat dibuka</p>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Browser memblokir IndexedDB (mode privat/penyimpanan penuh). Hasil sesi ini
+            tetap bisa dilihat, tetapi tidak tersimpan permanen.
+          </p>
+          <p className="mt-2 break-words font-mono text-[11px] text-muted-foreground">
+            {status.pesan}
+          </p>
+          {result && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Hasil sampel {result.nomorSampel} masih ada di sesi berjalan.
+            </p>
+          )}
+          <Button asChild className="mt-3 min-h-12 w-full rounded-xl">
+            <Link to="/pengaturan">Buka Pengaturan</Link>
+          </Button>
+        </Card>
+      ) : status === undefined ? (
         <Card>
           <p className="text-sm text-muted-foreground">Memuat riwayat…</p>
         </Card>
-      ) : scans.length === 0 ? (
+      ) : scans !== undefined && scans.length === 0 ? (
         <Card>
           <div className="flex items-center gap-2">
             <HistoryIcon className="size-4 text-primary" aria-hidden="true" />
@@ -82,7 +142,7 @@ export default function HistoryScreen() {
             <Link to="/periksa">Mulai pemeriksaan</Link>
           </Button>
         </Card>
-      ) : (
+      ) : scans !== undefined ? (
         <>
           <p className="mb-2 text-xs text-muted-foreground">
             {scans.length} pemeriksaan · terbaru lebih dulu
@@ -122,6 +182,17 @@ export default function HistoryScreen() {
             ))}
           </ul>
         </>
+      ) : (
+        <Card>
+          <p className="text-sm text-muted-foreground">Memuat riwayat…</p>
+        </Card>
+      )}
+
+      {status?.status === 'ok' && !adaRiwayat && (
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          Bila sudah memindai tetapi riwayat tetap kosong, buka Pengaturan → Bersihkan
+          cache &amp; muat ulang.
+        </p>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-2">

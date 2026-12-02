@@ -11,7 +11,7 @@ import type { ResearchRecord, ScanRecord } from '../data/db.ts'
 
 export type CsvValue = string | number | boolean | null | undefined
 
-const AWALAN_BERBAHAYA = /^[=+\-@\t\r]/
+const AWALAN_BERBAHAYA = /^[=+@\t\r]|^-(?!\s|$)/
 
 /** Escape satu nilai CSV. */
 export function escapeCsv(nilai: CsvValue): string {

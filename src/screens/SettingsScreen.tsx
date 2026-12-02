@@ -1,17 +1,22 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { toast } from 'sonner'
 import {
+  Database,
   FlaskConical,
   Monitor,
   Moon,
+  RefreshCw,
   RotateCcw,
   Sparkles,
   Sun,
+  Trash2,
 } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
-import { Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
+import { Banner, Card, ScreenHeader, SecondaryButton } from '../components/ui.tsx'
 import { listStrips } from '../data/strips.ts'
+import { db, hapusSemuaData } from '../data/db.ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -39,7 +44,45 @@ export default function SettingsScreen() {
   const { onboarded, setOnboarded, researchMode, setResearchMode, stripKey } = useSession()
   const { mode, resolved, setMode } = useTheme()
   const [dialogOnboarding, setDialogOnboarding] = useState(false)
+  const [dialogHapus, setDialogHapus] = useState(false)
+  const [menghapus, setMenghapus] = useState(false)
+  const [memuatUlang, setMemuatUlang] = useState(false)
   const strips = listStrips()
+
+  // -1 = IndexedDB diblokir/tidak tersedia, undefined = masih dimuat.
+  const jumlahScan = useLiveQuery(() => db.scans.count().catch(() => -1), [])
+  const jumlahPenelitian = useLiveQuery(() => db.penelitian.count().catch(() => -1), [])
+
+  const bersihkanCache = async () => {
+    setMemuatUlang(true)
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrasi = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(registrasi.map((r) => r.unregister()))
+      }
+      if ('caches' in window) {
+        const kunci = await caches.keys()
+        await Promise.all(kunci.map((k) => caches.delete(k)))
+      }
+    } catch {
+      // Cache bisa diblokir; tetap muat ulang.
+    } finally {
+      window.location.reload()
+    }
+  }
+
+  const hapusData = async () => {
+    setMenghapus(true)
+    try {
+      await hapusSemuaData()
+      toast.success('Semua data lokal dihapus.')
+      setDialogHapus(false)
+    } catch {
+      toast.error('Gagal menghapus data lokal.')
+    } finally {
+      setMenghapus(false)
+    }
+  }
 
   return (
     <div>
@@ -109,6 +152,91 @@ export default function SettingsScreen() {
             </Link>
           </Button>
         )}
+      </Card>
+
+      <Card className="mt-3">
+        <div className="flex items-center gap-2">
+          <Database className="size-5 text-primary" aria-hidden="true" />
+          <p className="text-sm font-semibold">Penyimpanan lokal</p>
+        </div>
+
+        <dl className="mt-2 space-y-1.5 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">Hasil tersimpan</dt>
+            <dd className="font-mono">{labelJumlah(jumlahScan)}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">Rekaman penelitian</dt>
+            <dd className="font-mono">{labelJumlah(jumlahPenelitian)}</dd>
+          </div>
+        </dl>
+
+        {(jumlahScan === -1 || jumlahPenelitian === -1) && (
+          <div className="mt-3">
+            <Banner variant="warn" title="IndexedDB tidak tersedia">
+              Browser memblokir penyimpanan lokal (mode privat atau izin situs). Riwayat
+              dan data penelitian tidak akan bertahan setelah halaman ditutup.
+            </Banner>
+          </div>
+        )}
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          Data hanya tersimpan di browser ini. Menghapus data situs di browser juga
+          menghapus riwayat.
+        </p>
+
+        <SecondaryButton
+          className="mt-3 gap-2"
+          disabled={memuatUlang}
+          onClick={() => void bersihkanCache()}
+        >
+          <RefreshCw
+            className={['size-4', memuatUlang ? 'animate-spin' : ''].join(' ')}
+            aria-hidden="true"
+          />
+          {memuatUlang ? 'Memuat ulang…' : 'Bersihkan cache & muat ulang'}
+        </SecondaryButton>
+        <p className="mt-1 text-center text-[11px] text-muted-foreground">
+          Gunakan bila aplikasi menampilkan versi lama setelah pembaruan.
+        </p>
+
+        <Button
+          variant="destructive"
+          className="mt-3 min-h-12 w-full gap-2 rounded-xl"
+          onClick={() => setDialogHapus(true)}
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+          Hapus semua data
+        </Button>
+
+        <Dialog open={dialogHapus} onOpenChange={setDialogHapus}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Hapus semua data lokal?</DialogTitle>
+              <DialogDescription>
+                Semua hasil pemeriksaan dan rekaman penelitian di perangkat ini akan
+                dihapus permanen. Tema dan status onboarding tidak berubah.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                className="min-h-11"
+                onClick={() => setDialogHapus(false)}
+              >
+                Batal
+              </Button>
+              <Button
+                variant="destructive"
+                className="min-h-11"
+                disabled={menghapus}
+                onClick={() => void hapusData()}
+              >
+                {menghapus ? 'Menghapus…' : 'Hapus'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </Card>
 
       <Card className="mt-3">
@@ -212,4 +340,10 @@ export default function SettingsScreen() {
       </Card>
     </div>
   )
+}
+
+function labelJumlah(nilai: number | undefined): string {
+  if (nilai === undefined) return '…'
+  if (nilai < 0) return 'Tidak tersedia'
+  return String(nilai)
 }
