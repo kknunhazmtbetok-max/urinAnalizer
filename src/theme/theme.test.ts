@@ -78,11 +78,11 @@ describe('resolveTheme', () => {
     expect(resolveTheme('glass', true)).toBe('glass')
   })
 
-  it('hanya dark yang memasang class .dark', () => {
+  it('mode gelap dan glass memasang class .dark', () => {
     expect(harusGelap('dark', false)).toBe(true)
     expect(harusGelap('system', true)).toBe(true)
     expect(harusGelap('light', true)).toBe(false)
-    expect(harusGelap('glass', true)).toBe(false)
+    expect(harusGelap('glass', true)).toBe(true)
   })
 })
 
@@ -105,13 +105,13 @@ describe('terapkanTema', () => {
     expect(target.style.colorScheme).toBe('light')
   })
 
-  it('glass selalu terang agar panel analyzer tetap kontras', () => {
+  it('glass memakai warna gelap dan class .dark', () => {
     const target = targetPalsu()
     const hasil = terapkanTema(target, 'glass', true)
     expect(hasil).toBe('glass')
-    expect(target.kelas.has('dark')).toBe(false)
+    expect(target.kelas.has('dark')).toBe(true)
     expect(target.dataset.theme).toBe('glass')
-    expect(target.style.colorScheme).toBe('light')
+    expect(target.style.colorScheme).toBe('dark')
   })
 
   it('system mengikuti preferensi gelap perangkat', () => {

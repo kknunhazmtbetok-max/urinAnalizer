@@ -52,6 +52,7 @@ describe('alur aplikasi', () => {
     renderApp('/')
     expect(screen.getByText(/Baca strip urin dari kamera HP/i)).toBeInTheDocument()
     expect(screen.getByText(/bukan diagnosis/i)).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Navigasi utama' })).not.toBeInTheDocument()
   })
 
   it('onboarding menjelaskan jig, kartu referensi, dan izin kamera', () => {
@@ -60,6 +61,27 @@ describe('alur aplikasi', () => {
     expect(screen.getAllByText(/Kartu referensi warna/i).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /Izinkan akses kamera/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Mulai memeriksa/i })).toBeInTheDocument()
+  })
+
+  it('navigasi utama membuka Riwayat dan Pengaturan setelah onboarding', async () => {
+    localStorage.setItem(
+      'stripscan.session.v1',
+      JSON.stringify({
+        onboarded: true,
+        researchMode: false,
+        nomorSampelBerikutnya: 1,
+        stripKey: null,
+        kedaluwarsa: null,
+      }),
+    )
+
+    renderDenganTema('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Riwayat' }))
+    expect(await screen.findByRole('heading', { name: 'Riwayat' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Pengaturan' }))
+    expect(await screen.findByRole('heading', { name: 'Pengaturan' })).toBeInTheDocument()
   })
 })
 
@@ -108,7 +130,8 @@ describe('tema', () => {
     await waitFor(() => {
       expect(document.documentElement.getAttribute('data-theme')).toBe('glass')
     })
-    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(document.documentElement.style.colorScheme).toBe('dark')
     expect(localStorage.getItem('stripscan.theme.v1')).toBe('glass')
   })
 

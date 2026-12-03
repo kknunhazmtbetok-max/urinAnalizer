@@ -79,8 +79,8 @@ Buka **Pengaturan → Tema tampilan**, lalu pilih **Terang / Gelap / Sistem / Gl
 - **Sistem** mengikuti `prefers-color-scheme` perangkat. Di Chrome DevTools bisa
   disimulasikan lewat ⋮ → **More tools → Rendering → Emulate CSS
   `prefers-color-scheme: dark`**.
-- **Glass** menampilkan kartu tembus pandang (backdrop blur) di atas gradasi
-  lembut. Bottom nav dan dialog ikut transparan.
+- **Glass** menampilkan latar gelap plum-violet dengan kartu frosted glass
+  (backdrop blur) dan aksen lavender. Bottom nav dan dialog ikut transparan.
 - Pilihan disimpan di `localStorage` (`stripscan.theme.v1`) dan diterapkan
   sebelum React render lewat skrip kecil di `index.html`, sehingga tidak ada
   kedipan tema.
@@ -249,14 +249,15 @@ Token warna ada di `src/index.css`:
 
 | Token | Nilai |
 |-------|-------|
-| `--primary` | teal `#0F766E` (mode gelap: `#14B8A6`) |
+| `--primary` | violet `#7C3AED` (mode gelap/glass: `#C4B5FD`) |
 | `--warning` | amber `#D97706` |
-| `--background` | netral abu muda `#F4F6F8` |
-| `--card` | putih (gelap: `#0B1424`; glass: putih 55% + blur) |
+| `--background` | soft lilac `#F4F1FF` (gelap/glass: `#100B1F`) |
+| `--foreground` | deep plum `#191528` |
+| `--card` | putih (gelap: plum `#1A1428`; glass: plum tembus pandang + blur) |
 
 Mode gelap memakai class `.dark` pada `<html>`; glass memakai
-`data-theme="glass"`. Logika murni ada di `src/theme/theme.ts` dan diuji di
-`src/theme/theme.test.ts`.
+`data-theme="glass"` sekaligus skema warna gelap. Logika murni ada di
+`src/theme/theme.ts` dan diuji di `src/theme/theme.test.ts`.
 
 **Pengecualian tema:** layar Hasil (`src/screens/ResultScreen.tsx`) dan overlay
 kamera (`src/components/CameraOverlay.tsx`, `src/screens/CameraScreen.tsx`)

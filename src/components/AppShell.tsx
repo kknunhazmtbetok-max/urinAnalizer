@@ -44,7 +44,7 @@ function Shell() {
       >
         <Outlet />
       </main>
-      {!fullscreen && <BottomNav />}
+      {onboarded && !fullscreen && <BottomNav />}
       <InstallPrompt />
     </div>
   )

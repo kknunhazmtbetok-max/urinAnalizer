@@ -12,7 +12,7 @@ import { useTheme } from '@/theme/useTheme'
 
 /**
  * Toaster Sonner yang mengikuti tema aplikasi (bukan `next-themes`).
- * Tema `glass` memakai skema terang agar kontras tetap terjaga.
+ * Tema `glass` memakai skema gelap plum-violet dengan permukaan kaca buram.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolved } = useTheme()

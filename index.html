@@ -28,7 +28,7 @@
               : 'system'
           var gelapSistem =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          var gelap = mode === 'dark' || (mode === 'system' && gelapSistem)
+          var gelap = mode === 'dark' || mode === 'glass' || (mode === 'system' && gelapSistem)
           var root = document.documentElement
           root.classList.toggle('dark', gelap)
           root.setAttribute('data-theme', mode)

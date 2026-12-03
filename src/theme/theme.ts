@@ -5,7 +5,7 @@
  * - `light`  : terang
  * - `dark`   : gelap (class `.dark` pada <html>)
  * - `system` : mengikuti preferensi sistem
- * - `glass`  : permukaan tembus pandang di atas gradasi lembut
+ * - `glass`  : permukaan kaca buram gelap dengan gradasi plum-violet
  *
  * Semua fungsi di sini bisa diuji tanpa merender komponen.
  */
@@ -49,7 +49,7 @@ export function resolveTheme(mode: ThemeMode, prefersDark: boolean): ResolvedThe
 
 /** Apakah class `.dark` harus dipasang? */
 export function harusGelap(mode: ThemeMode, prefersDark: boolean): boolean {
-  return resolveTheme(mode, prefersDark) === 'dark'
+  return resolveTheme(mode, prefersDark) !== 'light'
 }
 
 export interface ThemeTarget {
@@ -68,8 +68,8 @@ export function terapkanTema(
   prefersDark: boolean,
 ): ResolvedTheme {
   const resolved = resolveTheme(mode, prefersDark)
-  root.classList.toggle('dark', resolved === 'dark')
+  root.classList.toggle('dark', resolved !== 'light')
   root.dataset.theme = mode
-  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light'
+  root.style.colorScheme = resolved === 'light' ? 'light' : 'dark'
   return resolved
 }

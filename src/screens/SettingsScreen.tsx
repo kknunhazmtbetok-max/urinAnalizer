@@ -118,9 +118,9 @@ export default function SettingsScreen() {
         </Tabs>
 
         <p className="mt-3 text-xs text-muted-foreground">
-          Mode <strong>Glass</strong> memakai kartu tembus pandang di atas gradasi lembut.
-          Layar Hasil dan overlay kamera tetap memakai panel gelap agar warna pad tidak
-          terpengaruh tema.
+          Mode <strong>Glass</strong> memakai latar gelap plum-violet dengan kartu kaca buram
+          dan aksen lavender. Layar Hasil dan overlay kamera tetap memakai panel gelap khusus
+          agar warna pad tidak terpengaruh tema.
         </p>
       </Card>
 

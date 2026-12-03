@@ -6,9 +6,9 @@
 /*
  * Tema StripScan.
  *
- * - primary  : teal #0F766E (aksi, navigasi aktif, fokus)
+ * - primary  : violet #7C3AED (aksi, navigasi aktif, fokus)
  * - warning  : amber #D97706 (kualitas, kedaluwarsa, peta dummy)
- * - latar    : netral abu muda
+ * - latar    : soft lilac #F4F1FF dengan teks deep plum #191528
  *
  * Mode: `light`, `dark` (class `.dark`), `system`, dan `glass`
  * (`data-theme="glass"`). Layar Hasil & overlay kamera memakai warna eksplisit
@@ -18,17 +18,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
-  --color-brand-950: #042f2e;
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
 
   --color-warn-50: #fffbeb;
   --color-warn-100: #fef3c7;
@@ -49,21 +49,21 @@
 
   --radius: 0.875rem;
 
-  --background: #f4f6f8;
-  --foreground: #0f172a;
+  --background: #f4f1ff;
+  --foreground: #191528;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #191528;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #191528;
 
-  --primary: #0f766e;
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --secondary: #e8edf2;
-  --secondary-foreground: #0f172a;
-  --muted: #eef2f6;
-  --muted-foreground: #52606f;
-  --accent: #e6f6f3;
-  --accent-foreground: #0b4f49;
+  --secondary: #e9e3f7;
+  --secondary-foreground: #191528;
+  --muted: #eee9fa;
+  --muted-foreground: #625a73;
+  --accent: #ede6ff;
+  --accent-foreground: #5b21b6;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
@@ -73,44 +73,44 @@
   --warning-muted-foreground: #92400e;
   --warning-border: #fcd34d;
 
-  --border: #dfe5ec;
-  --input: #dfe5ec;
-  --ring: #0f766e;
+  --border: #e2dcf0;
+  --input: #d9d1e9;
+  --ring: #7c3aed;
 
-  --chart-1: #0f766e;
-  --chart-2: #14b8a6;
+  --chart-1: #7c3aed;
+  --chart-2: #a78bfa;
   --chart-3: #d97706;
   --chart-4: #64748b;
   --chart-5: #94a3b8;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0f766e;
+  --sidebar-foreground: #191528;
+  --sidebar-primary: #7c3aed;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f6f3;
-  --sidebar-accent-foreground: #0b4f49;
-  --sidebar-border: #dfe5ec;
-  --sidebar-ring: #0f766e;
+  --sidebar-accent: #ede6ff;
+  --sidebar-accent-foreground: #5b21b6;
+  --sidebar-border: #e2dcf0;
+  --sidebar-ring: #7c3aed;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #020617;
-  --foreground: #e8eef6;
-  --card: #0b1424;
-  --card-foreground: #e8eef6;
-  --popover: #0b1424;
-  --popover-foreground: #e8eef6;
+  --background: #100b1f;
+  --foreground: #f4f1ff;
+  --card: #1a1428;
+  --card-foreground: #f4f1ff;
+  --popover: #1a1428;
+  --popover-foreground: #f4f1ff;
 
-  --primary: #14b8a6;
-  --primary-foreground: #042f2e;
-  --secondary: #1a283b;
-  --secondary-foreground: #e8eef6;
-  --muted: #131f31;
-  --muted-foreground: #9aa8ba;
-  --accent: #0f2f2c;
-  --accent-foreground: #99f6e4;
+  --primary: #c4b5fd;
+  --primary-foreground: #24163f;
+  --secondary: #292139;
+  --secondary-foreground: #f4f1ff;
+  --muted: #211a30;
+  --muted-foreground: #b8adc9;
+  --accent: #3a2454;
+  --accent-foreground: #e9d5ff;
   --destructive: #f87171;
   --destructive-foreground: #450a0a;
 
@@ -120,58 +120,57 @@
   --warning-muted-foreground: #fde68a;
   --warning-border: rgba(180, 83, 9, 0.6);
 
-  --border: rgba(148, 163, 184, 0.22);
-  --input: rgba(148, 163, 184, 0.28);
-  --ring: #2dd4bf;
+  --border: rgba(196, 181, 253, 0.2);
+  --input: rgba(196, 181, 253, 0.28);
+  --ring: #c084fc;
 
-  --chart-1: #2dd4bf;
-  --chart-2: #14b8a6;
+  --chart-1: #c4b5fd;
+  --chart-2: #a78bfa;
   --chart-3: #fbbf24;
   --chart-4: #94a3b8;
   --chart-5: #64748b;
 
-  --sidebar: #0b1424;
-  --sidebar-foreground: #e8eef6;
-  --sidebar-primary: #14b8a6;
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #0f2f2c;
-  --sidebar-accent-foreground: #99f6e4;
-  --sidebar-border: rgba(148, 163, 184, 0.22);
-  --sidebar-ring: #2dd4bf;
+  --sidebar: #1a1428;
+  --sidebar-foreground: #f4f1ff;
+  --sidebar-primary: #c4b5fd;
+  --sidebar-primary-foreground: #24163f;
+  --sidebar-accent: #3a2454;
+  --sidebar-accent-foreground: #e9d5ff;
+  --sidebar-border: rgba(196, 181, 253, 0.2);
+  --sidebar-ring: #c084fc;
 }
 
 /*
- * Tema glass: permukaan tembus pandang di atas gradasi lembut.
- * Selalu memakai skema terang agar panel analyzer tetap kontras.
+ * Tema glass: permukaan buram gelap di atas gradasi plum-violet.
  */
 [data-theme='glass'] {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --background: #eef4f6;
-  --foreground: #0f172a;
-  --card: rgba(255, 255, 255, 0.55);
-  --card-foreground: #0f172a;
-  --popover: rgba(255, 255, 255, 0.92);
-  --popover-foreground: #0f172a;
+  --background: #100b1f;
+  --foreground: #f4f1ff;
+  --card: rgba(42, 31, 62, 0.58);
+  --card-foreground: #f4f1ff;
+  --popover: rgba(26, 20, 40, 0.94);
+  --popover-foreground: #f4f1ff;
 
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --secondary: rgba(255, 255, 255, 0.72);
-  --secondary-foreground: #0f172a;
-  --muted: rgba(241, 245, 249, 0.72);
-  --muted-foreground: #52606f;
-  --accent: rgba(204, 251, 241, 0.7);
-  --accent-foreground: #0b4f49;
+  --primary: #c4b5fd;
+  --primary-foreground: #24163f;
+  --secondary: rgba(167, 139, 250, 0.16);
+  --secondary-foreground: #f4f1ff;
+  --muted: rgba(167, 139, 250, 0.11);
+  --muted-foreground: #c4b8d7;
+  --accent: rgba(192, 132, 252, 0.2);
+  --accent-foreground: #e9d5ff;
 
   --warning: #d97706;
-  --warning-foreground: #ffffff;
-  --warning-muted: rgba(254, 243, 199, 0.75);
-  --warning-muted-foreground: #92400e;
-  --warning-border: rgba(217, 119, 6, 0.35);
+  --warning-foreground: #191528;
+  --warning-muted: rgba(120, 53, 15, 0.42);
+  --warning-muted-foreground: #fde68a;
+  --warning-border: rgba(251, 191, 36, 0.38);
 
-  --border: rgba(148, 163, 184, 0.35);
-  --input: rgba(148, 163, 184, 0.4);
-  --ring: #0f766e;
+  --border: rgba(221, 214, 254, 0.2);
+  --input: rgba(221, 214, 254, 0.28);
+  --ring: #c084fc;
 }
 
 html {
@@ -189,30 +188,31 @@ body {
 
 [data-theme='glass'] body {
   background-image:
-    radial-gradient(1200px 600px at 8% -10%, rgba(15, 118, 110, 0.2), transparent 62%),
-    radial-gradient(900px 520px at 110% 6%, rgba(217, 119, 6, 0.14), transparent 58%),
-    linear-gradient(160deg, #f8fcfc 0%, #e9f1f3 55%, #eef2f7 100%);
+    radial-gradient(1000px 620px at 8% -10%, rgba(124, 58, 237, 0.42), transparent 62%),
+    radial-gradient(850px 540px at 110% 6%, rgba(192, 132, 252, 0.22), transparent 58%),
+    linear-gradient(160deg, #100b1f 0%, #1b1230 55%, #100b1f 100%);
 }
 
 /* Permukaan glass: kartu, sheet, dialog, dan bottom nav. */
 [data-theme='glass'] [data-slot='card'],
 [data-theme='glass'] [data-slot='sheet-content'],
 [data-theme='glass'] [data-slot='dialog-content'] {
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
   box-shadow:
-    0 18px 40px -24px rgba(15, 23, 42, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    0 18px 40px -24px rgba(5, 3, 12, 0.72),
+    inset 0 1px 0 rgba(221, 214, 254, 0.18);
 }
 
 [data-theme='glass'] [data-slot='card'] {
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(221, 214, 254, 0.2);
 }
 
 [data-theme='glass'] nav[aria-label='Navigasi utama'] {
-  background-color: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background-color: rgba(20, 14, 34, 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-color: rgba(221, 214, 254, 0.18);
 }
 
 /* Target sentuh: kontrol teks/form minimal 48px (bisa ditimpa utility). */
