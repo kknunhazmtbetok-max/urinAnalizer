@@ -1,5 +1,4 @@
 import { createContext } from 'react'
-import type { ChecklistItem, PrepChecklistKey } from './checklist.ts'
 import type { ScanResult, StripConfig } from '../types/strip.ts'
 
 /** Tipe state alur pemeriksaan. */
@@ -10,7 +9,6 @@ export interface SessionState {
   strip: StripConfig | null
   /** Tanggal kedaluwarsa strip (ISO yyyy-mm-dd) */
   kedaluwarsa: string | null
-  checklist: ChecklistItem[]
   /** Hasil pembacaan terakhir (dummy pada tahap 1) */
   result: ScanResult | null
   /** Selesai onboarding? */
@@ -24,8 +22,6 @@ export interface SessionState {
 export interface SessionActions {
   pilihStrip: (key: string, kedaluwarsa: string | null) => void
   setKedaluwarsa: (kedaluwarsa: string | null) => void
-  toggleChecklist: (key: PrepChecklistKey) => void
-  resetChecklist: () => void
   setResult: (result: ScanResult | null) => void
   setOnboarded: (v: boolean) => void
   setResearchMode: (v: boolean) => void

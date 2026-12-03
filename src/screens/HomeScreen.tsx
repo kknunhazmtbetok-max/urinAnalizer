@@ -1,21 +1,18 @@
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, ClipboardCheck } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useSession } from 'state/useSession.ts'
 import { listStrips } from '../data/strips.ts'
 import { Banner, Card, PrimaryButton, SecondaryButton } from '../components/ui.tsx'
 import { formatTanggal, hitungStatusKedaluwarsa } from '../utils/tanggal.ts'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 
 export default function HomeScreen() {
   const navigate = useNavigate()
-  const { strip, stripKey, kedaluwarsa, checklist } = useSession()
+  const { strip, stripKey, kedaluwarsa } = useSession()
   const strips = listStrips()
   const stripTerpilih = strips.find((s) => s.key === stripKey)
   const status = hitungStatusKedaluwarsa(kedaluwarsa)
 
-  const checklistSelesai = checklist.filter((c) => c.done).length
-  const persenSiap = checklist.length > 0 ? (checklistSelesai / checklist.length) * 100 : 0
   const semuaStripDummy = strips.every((s) => s.dummy)
 
   return (
@@ -70,29 +67,17 @@ export default function HomeScreen() {
           </PrimaryButton>
           {strip && (
             <SecondaryButton onClick={() => navigate('/persiapan')}>
-              Lanjut ke persiapan
+              Siapkan foto
             </SecondaryButton>
           )}
         </div>
       </Card>
 
-      {strip && (
+      {strip && stripTerpilih?.kedaluwarsaDefault && !kedaluwarsa && (
         <Card>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Persiapan
-            </p>
-            <ClipboardCheck className="size-4 text-primary" aria-hidden="true" />
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {checklistSelesai} dari {checklist.length} pemeriksaan siap
+          <p className="text-sm text-muted-foreground">
+            Kedaluwarsa bawaan {formatTanggal(stripTerpilih.kedaluwarsaDefault)}.
           </p>
-          <Progress value={persenSiap} className="mt-3 h-2" aria-label="Kesiapan pemeriksaan" />
-          {stripTerpilih?.kedaluwarsaDefault && !kedaluwarsa && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Kedaluwarsa bawaan {formatTanggal(stripTerpilih.kedaluwarsaDefault)}.
-            </p>
-          )}
         </Card>
       )}
 

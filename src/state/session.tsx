@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { getStrip } from '../data/strips.ts'
-import { DEFAULT_CHECKLIST } from './checklist.ts'
-import type { ChecklistItem, PrepChecklistKey } from './checklist.ts'
 import { SessionContext } from './sessionContext.ts'
 import type { SessionContextValue } from './sessionContext.ts'
 import type { ScanResult, StripConfig } from '../types/strip.ts'
@@ -50,7 +48,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [nomorSampelBerikutnya, setNomorSampelBerikutnya] = useState(persisted.nomorSampelBerikutnya)
   const [stripKey, setStripKey] = useState<string | null>(persisted.stripKey)
   const [kedaluwarsa, setKedaluwarsaState] = useState<string | null>(persisted.kedaluwarsa)
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(DEFAULT_CHECKLIST)
   const [result, setResult] = useState<ScanResult | null>(null)
 
   useEffect(() => {
@@ -76,20 +73,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const pilihStrip = useCallback((key: string, exp: string | null) => {
     setStripKey(key)
     setKedaluwarsaState(exp)
-    setChecklist(DEFAULT_CHECKLIST)
   }, [])
 
   const setKedaluwarsa = useCallback((exp: string | null) => {
     setKedaluwarsaState(exp)
   }, [])
-
-  const toggleChecklist = useCallback((key: PrepChecklistKey) => {
-    setChecklist((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, done: !item.done } : item)),
-    )
-  }, [])
-
-  const resetChecklist = useCallback(() => setChecklist(DEFAULT_CHECKLIST), [])
 
   const naikkanNomorSampel = useCallback(() => {
     const current = nomorSampelBerikutnya
@@ -98,7 +86,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [nomorSampelBerikutnya])
 
   const reset = useCallback(() => {
-    setChecklist(DEFAULT_CHECKLIST)
     setResult(null)
   }, [])
 
@@ -110,12 +97,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       stripKey,
       strip,
       kedaluwarsa,
-      checklist,
       result,
       pilihStrip,
       setKedaluwarsa,
-      toggleChecklist,
-      resetChecklist,
       setResult,
       setOnboarded,
       setResearchMode,
@@ -129,12 +113,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       stripKey,
       strip,
       kedaluwarsa,
-      checklist,
       result,
       pilihStrip,
       setKedaluwarsa,
-      toggleChecklist,
-      resetChecklist,
       naikkanNomorSampel,
       reset,
     ],
